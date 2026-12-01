@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#b47b13">
+<title>The Millionaire Skill | Skill Academy</title>
+<style>
+:root{--bg:#fff;--surf:#fff;--card:#faf8f3;--bdr:#e6dfd1;--gold:#b47b13;--gold-br:#d49b27;--gold-soft:#fdf6e7;--ink:#0b0b0c;--txt:#111;--mut:#52525b;--sh:0 6px 18px rgba(11,11,12,.06)}
+body.t-midnight{--bg:#0b0d12;--surf:#12151e;--card:#171b26;--bdr:#2a3040;--gold:#e5b242;--gold-br:#eab308;--gold-soft:rgba(229,178,66,.12);--ink:#fff;--txt:#f8fafc;--mut:#a1a1aa;--sh:0 8px 22px rgba(0,0,0,.35)}
+body.t-light{--bg:#fff;--surf:#fff;--card:#f8f7f4;--bdr:#e2ddd2;--gold:#a16207;--gold-br:#ca8a04;--gold-soft:#fefce8;--ink:#09090b;--txt:#18181b;--mut:#52525b;--sh:0 6px 18px rgba(15,23,42,.06)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI,Inter,Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+input,textarea,select,.selectable{user-select:text}
+html{scroll-behavior:smooth;touch-action:pan-y}
+body{background:var(--bg);color:var(--txt);line-height:1.55;overflow-x:hidden;touch-action:pan-y;transition:.2s}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit;outline:none;transition:.14s}
+button:active{transform:scale(.98)}
+.view-hidden{display:none!important;height:0!important;overflow:hidden!important}
+#preloader{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:.2s}
+#preloader.hide{opacity:0;visibility:hidden;pointer-events:none}
+.loader-ring{width:36px;height:36px;border-radius:50%;border:3px solid var(--bdr);border-top-color:var(--gold-br);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+#toastWrap{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:550;display:flex;flex-direction:column;gap:6px;width:calc(100% - 32px);max-width:380px;pointer-events:none}
+.toast{pointer-events:auto;background:#0b0b0c;color:#fff;border:1px solid var(--gold-br);border-radius:10px;padding:10px 12px;font-size:12px;font-weight:600;box-shadow:var(--sh);display:flex;justify-content:space-between;gap:8px;animation:popIn .2s}
+.toast.ok{border-color:#22c55e}.toast.err{border-color:#ef4444}
+.hdr{position:sticky;top:0;z-index:90;background:var(--surf);padding:8px 12px;border-bottom:1.5px solid var(--gold-br);display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:62px}
+.brand-wrap{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.brand-banner{height:48px;max-width:215px;object-fit:contain;border-radius:9px;background:#fff;padding:2px 5px;border:1.5px solid var(--gold-br)}
+.brand-banner.wide-sm{height:46px;width:220px;max-width:100%;padding:2px 4px;border-width:1px;border-radius:8px}
+.brand-styled{display:flex;flex-direction:column;line-height:1.1}
+.brand-styled b{font-family:Georgia,serif;font-size:13.5px;color:var(--ink);white-space:nowrap}
+.brand-styled b .m-word{font-style:italic;font-weight:900;color:var(--gold)}
+.brand-styled b .s-word{font-family:Segoe UI,sans-serif;font-weight:900;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--gold);margin-left:2px}
+.brand-styled small{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin-top:2px}
+.desk-nav{display:none;gap:14px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.desk-nav a:hover{color:var(--gold)}
+.hdr-r{display:flex;gap:5px;align-items:center;position:relative;flex-shrink:0}
+.theme-btn,.m-btn,.icon-btn{background:var(--card);color:var(--ink);border:1px solid var(--bdr);border-radius:8px;height:36px;font-weight:700;position:relative}
+.theme-btn{padding:0 8px;font-size:11px;display:inline-flex;align-items:center;gap:4px}
+.icon-btn{width:36px;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+.m-btn{border-color:var(--gold-br);width:36px;font-size:18px}
+.badge-dot{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center}
+.badge-dot.show{display:inline-flex}
+.drawer{display:none;position:absolute;top:44px;right:0;width:230px;background:var(--surf);padding:8px 12px;border:1.5px solid var(--gold-br);border-radius:12px;box-shadow:var(--sh);z-index:120;animation:popIn .16s}
+.drawer.open{display:block}
+.drawer a{display:block;padding:8px 6px;border-bottom:1px solid var(--bdr);font-size:13px;font-weight:600}
+.drawer a:last-child{border-bottom:none}
+.btn{display:block;width:100%;padding:10px 14px;border:0;border-radius:10px;margin-top:10px;font-weight:700;font-size:13.5px;text-align:center}
+.btn-sm{display:inline-block;width:auto;margin:0;padding:7px 11px;font-size:12px;border-radius:8px}
+.gold{background:linear-gradient(135deg,#d49b27,#b47b13);color:#fff}
+.navy{background:linear-gradient(135deg,#2c3e6b,#1e2a4a);color:#fff}
+.dark{background:#0b0b0c;color:#fff;border:1px solid #0b0b0c}
+body.t-midnight .dark{background:var(--card);color:var(--txt);border-color:var(--gold-br)}
+.green{background:#15803d;color:#fff}
+.red{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.ghost-btn{background:var(--card);color:var(--ink);border:1px solid var(--bdr)}
+.lbl{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--mut)}
+.inp{width:100%;padding:10px 12px;background:var(--card);color:var(--txt);border:1px solid var(--bdr);border-radius:9px;margin-bottom:10px;font-size:13.5px}
+.inp:focus{outline:none;border-color:var(--gold-br)}
+.pw-wrap{position:relative;display:flex;align-items:center;margin-bottom:10px}
+.pw-wrap .inp{margin-bottom:0;padding-right:42px}
+.eye-btn{position:absolute;right:8px;background:none;border:0;color:var(--mut);font-size:15px;height:32px;width:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px}
+.rem-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;font-size:12.5px}
+.rem-check{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:700}
+.rem-check input{width:16px;height:16px;accent-color:var(--gold-br)}
+.note{background:var(--gold-soft);padding:10px 12px;border-left:3px solid var(--gold-br);border-radius:8px;font-size:12px;margin-bottom:12px}
+.msg{display:none;padding:9px 12px;border-radius:9px;font-size:12px;margin-top:8px;font-weight:600}
+.msg.err{display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.msg.ok{display:block;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+.msg.warn{display:block;background:#fffbeb;color:#b45309;border:1px solid #fde68a}
+.hero{padding:36px 16px 30px;border-bottom:1px solid var(--bdr);background:var(--gold-soft)}
+.hero-in{max-width:640px;margin:auto;text-align:center}
+.trust-pill{display:inline-block;padding:5px 13px;border:1px solid var(--gold-br);background:var(--surf);border-radius:99px;font-size:11.5px;font-weight:700}
+.hero-crest{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:7px 16px;border-radius:999px;background:#0b0b0c;color:#fff;border:1.5px solid var(--gold-br);font-family:Georgia,serif;font-size:13.5px;font-weight:700}
+.hero-crest em{font-style:italic;color:var(--gold-br);font-weight:900}
+.hero-crest span{font-family:Segoe UI,sans-serif;font-weight:900;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#f5c85c}
+.hero h1{font-size:27px;line-height:1.22;margin:12px 0 8px;font-weight:900;color:var(--ink)}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--mut);font-size:13.5px;max-width:520px;margin:auto}
+.hero-act{max-width:420px;margin:16px auto 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:540px;margin:22px auto 0}
+.stat{padding:12px 14px;background:var(--surf);border:1px solid var(--bdr);border-top:2.5px solid var(--gold-br);border-radius:12px;text-align:left}
+.stat b{display:block;color:var(--ink);font-size:17px;font-weight:800}.stat span{font-size:12px;color:var(--mut)}
+.sec{max-width:600px;margin:auto;padding:28px 16px}
+.sec-h{text-align:center;margin-bottom:16px}.sec-h h2{font-size:20px;font-weight:800}.sec-h p{color:var(--mut);font-size:13px;margin-top:4px}
+.filter-bar{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:12px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-row .inp{flex:1;min-width:170px;margin-bottom:0}.filter-row .sel-mini{width:auto;min-width:140px;margin-bottom:0}
+.cat-pills{display:flex;gap:7px;flex-wrap:wrap}
+.cat-pill{background:var(--card);color:var(--mut);border:1px solid var(--bdr);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700}
+.cat-pill.active,.cat-pill:hover{background:#0b0b0c;color:#f5c85c;border-color:#0b0b0c}
+body.t-midnight .cat-pill.active,body.t-midnight .cat-pill:hover{background:var(--gold-br);color:#0b0b0c;border-color:var(--gold-br)}
+.steps-grid,.testi-grid{display:grid;gap:12px}
+.step-card,.testi-card,.about-box{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:15px}
+.step-num{display:inline-block;font-size:11px;font-weight:800;color:var(--gold);background:var(--gold-soft);border:1px solid rgba(180,123,19,.3);padding:2px 9px;border-radius:99px;margin-bottom:6px}
+.step-card h3,.about-box h3{font-size:15px;margin-bottom:4px}.step-card p,.about-box p{font-size:12.5px;color:var(--mut)}.about-box p{margin-bottom:10px}
+.mission-box{background:var(--gold-soft);border:1px solid rgba(180,123,19,.35);border-radius:12px;padding:12px 14px}
+.mission-box b{display:block;font-size:13px;margin-bottom:3px}.mission-box span{font-size:12.5px;color:var(--mut)}
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:15px;margin-bottom:14px;display:flex;flex-direction:column;justify-content:space-between;transition:.18s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.card.vip{border:1.5px solid var(--gold-br);background:linear-gradient(180deg,var(--gold-soft),var(--surf) 38%)}
+.img-wrap{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:6px;margin-bottom:10px;text-align:center;position:relative}
+.img-wrap img{width:100%;max-width:300px;height:165px;object-fit:cover;border-radius:8px;display:block;margin:auto}
+.wish-btn{position:absolute;top:12px;right:12px;background:rgba(11,11,12,.78);color:#fff;border:1px solid var(--gold-br);border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700}
+.wish-btn.saved{background:var(--gold-br);color:#0b0b0c}
+.row-sp{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:var(--gold-soft);font-size:11px;font-weight:700;border:1px solid rgba(180,123,19,.35);padding:3px 9px;border-radius:99px}
+.save{color:var(--gold);font-size:11px;font-weight:800}
+.c-t{font-size:16.5px;font-weight:800;margin-top:8px}.c-d{font-size:12.5px;color:var(--mut);margin:5px 0 10px}
+.c-m{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);font-size:12px;color:var(--mut)}
+.c-p{font-size:19px;font-weight:900;margin-top:8px}.c-p s{font-size:12px;color:var(--mut);font-weight:400;margin-left:4px}
+.card-act-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.testi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px}
+.testi-stars{color:var(--gold);font-weight:800}.testi-card p{font-size:13px;margin-bottom:8px}.testi-meta{font-size:12px;color:var(--mut);font-weight:600}
+.tbl-wrap{overflow-x:auto;background:var(--surf);border:1px solid var(--bdr);border-radius:14px}
+table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+table.cmp th,table.cmp td{padding:10px 12px;border-bottom:1px solid var(--bdr);text-align:left}
+table.cmp th{background:var(--card);font-weight:800}table.cmp tr:last-child td{border-bottom:none}
+.faq-item{background:var(--surf);border:1px solid var(--bdr);border-radius:12px;margin-bottom:9px;overflow:hidden}
+.faq-q{width:100%;background:none;border:0;color:var(--ink);padding:12px 14px;text-align:left;font-weight:700;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.faq-a{display:none;padding:0 14px 12px;font-size:12.5px;color:var(--mut)}.faq-item.open .faq-a{display:block}
+#authView{min-height:100vh;padding:18px 16px 36px;display:flex;flex-direction:column;align-items:center}
+.auth-top-brand,.auth-box{width:100%;max-width:420px;background:var(--surf);border:1.5px solid var(--gold-br);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.auth-brand-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.auth-full-logo{width:100%;max-height:110px;object-fit:contain;display:block;margin:10px auto 0;border-radius:10px;background:#fff;padding:6px;border:1px solid var(--bdr)}
+.auth-photo-slot{margin-top:10px;border:1px dashed var(--gold-br);background:var(--card);border-radius:12px;padding:10px;text-align:center}
+.auth-photo-slot img{width:100%;max-height:145px;object-fit:cover;border-radius:9px;display:block;margin:0 auto 8px}
+.auth-photo-placeholder{padding:10px;border-radius:9px;background:#0b0b0c;color:#fff;margin-bottom:8px}
+.auth-photo-placeholder b{display:block;font-family:Georgia,serif;font-style:italic;color:var(--gold-br);font-size:14px}
+.auth-photo-placeholder span{font-size:11.5px;color:#e4e4e7}
+#dashView{min-height:100vh;padding-bottom:44px}
+.d-wrap{max-width:560px;margin:auto;padding:12px 14px}
+.d-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.menu-only-btn{background:var(--surf);color:var(--ink);border:1.5px solid var(--gold-br);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;box-shadow:var(--sh)}
+.chip{background:var(--card);color:var(--ink);border:1px solid var(--bdr);border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:700}
+.chip.gold-chip{background:linear-gradient(135deg,#d49b27,#b47b13);color:#fff;border-color:#b47b13}.chip.red{background:#fef2f2;color:#b91c1c;border-color:#fecaca}.chip.ok{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.prof-hero-card{background:var(--surf);border-radius:14px;padding:16px;border:1.5px solid var(--gold-br);margin-bottom:12px;box-shadow:var(--sh)}
+.prof-hero-main{display:flex;align-items:center;gap:14px}
+.av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#d49b27,#9a670c);color:#fff;border:2px solid var(--gold-br);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;overflow:hidden;flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover}
+.m-btn-sm{background:var(--gold-soft);color:var(--ink);border:1px solid var(--gold-br);border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700}
+.d-pane{display:none;animation:popIn .18s}.d-pane.active{display:block}
+.e-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.e-card{background:var(--surf);border:1.5px solid var(--gold-br);border-top:4px solid var(--gold-br);border-radius:14px;padding:14px;min-height:94px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--sh)}
+.e-card.full{grid-column:1/-1;min-height:82px;background:linear-gradient(135deg,var(--gold-soft),var(--surf))}
+.e-card small{color:var(--mut);font-size:12px;font-weight:700;display:block;margin-top:4px}.e-card b{font-size:20px;font-weight:900;display:block;margin-top:2px;color:var(--gold)}
+.wal-act-stack,.wal-bal-stack{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.wal-act-btn{width:100%;padding:11px 14px;border:0;border-radius:10px;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(30,42,74,.16)}
+.wal-bal-card{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:16px 18px;box-shadow:var(--sh)}
+.wal-bal-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mut)}
+.wal-bal-amt{font-size:28px;font-weight:900;color:var(--ink);line-height:1.15;margin:6px 0 3px}.wal-bal-sub{font-size:12px;color:var(--mut)}
+.wal-tabs{display:flex;gap:18px;border-bottom:1px solid var(--bdr);overflow-x:auto;padding-bottom:2px;margin-bottom:12px}
+.wal-tab-btn{background:none;border:0;border-bottom:2.5px solid transparent;padding:8px 2px;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
+.wal-tab-btn.active{color:#1e2a4a;border-bottom-color:#2c3e6b}
+body.t-midnight .wal-tab-btn.active{color:var(--gold-br);border-bottom-color:var(--gold-br)}
+.wal-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.wal-tbl-wrap{overflow-x:auto;border:1px solid var(--bdr);border-radius:12px;background:var(--surf)}
+table.wal-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:460px}
+table.wal-tbl th{background:var(--card);color:var(--mut);font-weight:700;padding:10px 12px;text-align:left;border-bottom:1px solid var(--bdr)}
+table.wal-tbl td{padding:11px 12px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+table.wal-tbl tr:last-child td{border-bottom:none}
+.type-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700}
+.type-badge.credit{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe}
+.type-badge.debit{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.amt-credit{color:#16a34a;font-weight:800}.amt-debit{color:#dc2626;font-weight:800}
+.w-box{background:var(--surf);border-radius:14px;padding:14px 16px;border:1px solid var(--bdr);margin-bottom:12px;box-shadow:var(--sh)}
+.w-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--card);color:var(--ink);border:1px solid var(--gold-br);border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:700}
+.w-box h3{font-size:15px;margin-bottom:6px}
+.empty-st{text-align:center;padding:16px 10px;color:var(--mut);font-size:13px;font-weight:600;background:var(--card);border:1px dashed var(--bdr);border-radius:12px}
+.bars{height:130px;border-radius:12px;background:var(--card);border:1px solid var(--bdr);padding:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:10px}
+.b-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;cursor:pointer}
+.b-fill{width:100%;max-width:24px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#eab308,#b47b13);min-height:5px}
+.b-col span{font-size:10px;color:var(--mut);font-weight:600}
+.c-tip{background:var(--gold-soft);border:1px solid rgba(180,123,19,.35);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.t-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--bdr);flex-wrap:wrap}.t-row:last-child{border-bottom:none}
+.t-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#d49b27,#9a670c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;overflow:hidden;flex-shrink:0}
+.t-av img{width:100%;height:100%;object-fit:cover}
+.prog-track{width:100%;height:8px;background:var(--bdr);border-radius:99px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;background:linear-gradient(90deg,#d49b27,#16a34a);border-radius:99px}
+.badge-chip{display:inline-flex;background:var(--gold-soft);border:1px solid var(--gold-br);border-radius:99px;padding:4px 10px;font-size:11.5px;font-weight:700;margin:3px 4px 0 0}
+.pg-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--bdr);font-size:12px;color:var(--mut)}
+.pg-btn{min-width:30px;height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--bdr);background:var(--card);color:var(--ink);font-weight:700}
+.pg-btn.active{background:linear-gradient(135deg,#d49b27,#b47b13);color:#fff;border-color:#b47b13}.pg-btn:disabled{opacity:.4}
+.side-backdrop{display:none;position:fixed;inset:0;background:rgba(11,11,12,.52);z-index:150}.side-backdrop.open{display:block}
+.side-menu{position:fixed;top:0;left:-295px;width:285px;height:100vh;background:var(--surf);z-index:160;padding:16px 14px;overflow-y:auto;box-shadow:6px 0 24px rgba(0,0,0,.22);transition:left .18s;display:flex;flex-direction:column;justify-content:space-between;border-right:1.5px solid var(--gold-br)}
+.side-menu.open{left:0}
+.sm-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--bdr);margin-bottom:8px;gap:6px}
+.sm-lbl{font-size:11px;font-weight:800;color:var(--mut);margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px}
+.sm-item{width:100%;background:none;border:0;text-align:left;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--txt);display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.sm-item:hover,.sm-item.active{background:var(--gold-soft);color:var(--gold);font-weight:700}
+.sm-foot-wrap{position:relative;border-top:1px solid var(--bdr);padding-top:10px;margin-top:12px}
+.sm-popover{display:none;position:absolute;left:0;right:0;bottom:64px;background:var(--surf);border:1.5px solid var(--bdr);border-radius:14px;padding:8px;box-shadow:0 12px 28px rgba(0,0,0,.18);z-index:175;animation:popIn .15s}
+.sm-popover.open{display:block}
+.sm-pop-head{display:flex;align-items:center;gap:10px;padding:6px 8px 10px;border-bottom:1px solid var(--bdr);margin-bottom:6px}
+.sm-pop-item{width:100%;background:none;border:0;border-radius:9px;padding:9px 10px;font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px;text-align:left}
+.sm-pop-item:hover{background:var(--gold-soft);color:var(--gold)}.sm-pop-item.logout-item{color:#dc2626}.sm-pop-item.logout-item:hover{background:#fef2f2}
+.sm-foot-trigger{width:100%;background:var(--surf);border:1px solid var(--bdr);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:10px;text-align:left;color:var(--ink)}
+.modal{display:none;position:fixed;inset:0;background:rgba(11,11,12,.68);z-index:220;overflow-y:auto;padding:20px 14px}
+.modal.open{display:flex;align-items:flex-start;justify-content:center}
+.m-panel{width:100%;max-width:490px;margin:auto;background:var(--surf);border:1.5px solid var(--gold-br);border-radius:16px;padding:18px;box-shadow:var(--sh);animation:popIn .18s}
+.qr-box{background:#fff;color:#111;border:1px solid #e6dfd1;padding:12px;border-radius:12px;text-align:center;margin:10px 0}.qr-box img{width:150px;height:150px;display:block;margin:8px auto}
+.sum-box{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px}
+.lesson-box{background:#0b0b0c;color:#fff;border-radius:12px;padding:14px;margin:10px 0;border:1px solid var(--gold-br)}
+.lesson-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:9px;margin-bottom:6px;font-size:12.5px;background:var(--card)}
+.lesson-item.active{border-color:var(--gold-br);background:var(--gold-soft)}
+footer{text-align:center;background:var(--card);padding:26px 15px 38px;border-top:1.5px solid var(--gold-br);color:var(--mut);font-size:13px}
+footer b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+.f-links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:12px}
+.f-links a,.f-links button{background:none;border:0;color:var(--gold);font-weight:700;text-decoration:underline;font-size:12px}
+.f-card{background:var(--surf);border:1px solid var(--bdr);padding:14px;border-radius:12px;margin:12px auto;max-width:440px;text-align:left}
+.top-btn{position:fixed;right:16px;bottom:76px;z-index:110;width:40px;height:40px;border-radius:50%;background:#0b0b0c;color:#f5c85c;border:1.5px solid var(--gold-br);font-size:16px;font-weight:800;opacity:0;pointer-events:none}
+.top-btn.show{opacity:1;pointer-events:auto}
+@media(min-width:700px){.desk-nav{display:flex}.sec{max-width:880px}.steps-grid,.testi-grid{grid-template-columns:repeat(3,1fr)}.c-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.hero h1{font-size:35px}.brand-banner{max-width:255px;height:52px}}
+</style>
+</head>
+<body id="top">
+<div id="preloader"><div class="loader-ring"></div><div style="font-size:12px;font-weight:700;color:var(--mut)">The Millionaire Skill</div></div>
+<div id="toastWrap"></div>
+
+<div id="siteView">
+  <header class="hdr">
+    <a href="#top" class="brand-wrap"><img id="hdrLogoImg" class="brand-banner" src="https://raw.githubusercontent.com/vedantsahu1496/The-skills/refs/heads/main/SAVE_20261121_150015.jpg" alt="The Millionaire Skill"></a>
+    <nav class="desk-nav"><a href="#how-it-works">How It Works</a><a href="#courses">Skill Tracks</a><a href="#compare">Compare</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>
+    <div class="hdr-r">
+      <button type="button" class="icon-btn" onclick="openNotificationsModal()">🔔<span class="badge-dot" id="notifBadge">0</span></button>
+      <button type="button" class="theme-btn" onclick="cycleTheme()">🌓 <span id="themeLbl">Theme</span></button>
+      <button type="button" class="btn gold" id="hdrBtn" style="width:auto;margin:0;padding:8px 12px" onclick="onHdrClick()">Login</button>
+      <button type="button" class="m-btn" onclick="toggleDrawer()">☰</button>
+      <div class="drawer" id="drawer">
+        <a href="#how-it-works" onclick="toggleDrawer(false)">How It Works</a>
+        <a href="#courses" onclick="toggleDrawer(false)">Skill Tracks</a>
+        <a href="#testimonials" onclick="toggleDrawer(false)">Learner Reviews</a>
+        <a href="#about" onclick="toggleDrawer(false)">About Academy</a>
+        <a href="#compare" onclick="toggleDrawer(false)">Compare</a>
+        <a href="#faq" onclick="toggleDrawer(false)">FAQ</a>
+        <a href="#contact" onclick="toggleDrawer(false)">Contact</a>
+        <a href="#" id="dLogin" onclick="toggleDrawer(false);showAuth('login');return false;">Login</a>
+        <a href="#" id="dDash" style="display:none" onclick="toggleDrawer(false);showDash('earnings');return false;">Learner Dashboard</a>
+        <a href="#" id="dOut" style="display:none;color:#b91c1c" onclick="toggleDrawer(false);confirmLogout();return false;">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-in">
+        <div class="trust-pill">Structured skill tracks • Transparent learner support</div><br>
+        <div class="hero-crest">✦ The <em>Millionaire</em> <span>Skill</span> ✦</div>
+        <h1>Practical Skills Built for <span>Real-World Growth</span></h1>
+        <p>Learn clear foundations in Marketing, Branding, Traffic, Influence, and Finance with guided modules and self-paced access.</p>
+        <div class="hero-act">
+          <a href="#courses" class="btn gold">Explore Skill Tracks →</a>
+          <div id="guestBox"><button type="button" class="btn dark" onclick="showAuth('login')">Login</button></div>
+          <div id="userBox" style="display:none;grid-template-columns:1fr 1fr;gap:10px">
+            <button type="button" class="btn dark" style="border-color:var(--gold-br);color:var(--gold-br)" onclick="showDash('earnings')">Open Dashboard</button>
+            <button type="button" class="btn red" onclick="confirmLogout()">Logout</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="statTracks">5 Tracks</b><span>Marketing to All-Access</span></div>
+          <div class="stat"><b>85+ Modules</b><span>Structured curriculum scope</span></div>
+          <div class="stat"><b>Self-Paced</b><span>Mobile &amp; browser access</span></div>
+          <div class="stat"><b>Direct Help</b><span>WhatsApp &amp; email desk</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="how-it-works">
+      <div class="sec-h"><h2>How Learning Works</h2><p>A straightforward process designed for steady skill building</p></div>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-num">Step 01</div><h3>Choose Your Track</h3><p>Pick a focused track or the complete bundle matching your goals.</p></div>
+        <div class="step-card"><div class="step-num">Step 02</div><h3>Complete &amp; Verify</h3><p>Submit enrollment details and UPI UTR; access activates once verified.</p></div>
+        <div class="step-card"><div class="step-num">Step 03</div><h3>Practice &amp; Apply</h3><p>Follow practical frameworks and track progress in your portal.</p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="courses">
+      <div class="sec-h"><h2>Skill Tracks &amp; Programs</h2><p>Search, filter, or sort by price, rating, popularity &amp; latest</p></div>
+      <div class="filter-bar">
+        <div class="filter-row">
+          <input id="courseSearch" class="inp" type="search" placeholder="Search tracks, keywords (press / to focus)..." oninput="renderCourses()">
+          <select id="priceFilter" class="inp sel-mini" onchange="renderCourses()">
+            <option value="all">All Prices</option><option value="under3k">Under ₹3,000</option><option value="3kTo10k">₹3,000 – ₹10,000</option><option value="above10k">Above ₹10,000</option>
+          </select>
+          <select id="courseSort" class="inp sel-mini" onchange="renderCourses()">
+            <option value="default">Default Order</option><option value="popular">Most Popular</option><option value="rating">Highest Rated</option><option value="latest">Latest Tracks</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option>
+          </select>
+        </div>
+        <div class="cat-pills" id="catPills">
+          <button type="button" class="cat-pill active" data-cat="all" onclick="setCourseCat('all')">All Tracks</button>
+          <button type="button" class="cat-pill" data-cat="starter" onclick="setCourseCat('starter')">Beginner / Starter</button>
+          <button type="button" class="cat-pill" data-cat="growth" onclick="setCourseCat('growth')">Growth &amp; Reach</button>
+          <button type="button" class="cat-pill" data-cat="bundle" onclick="setCourseCat('bundle')">Complete Bundle</button>
+        </div>
+      </div>
+      <div class="c-grid" id="coursesGrid"></div>
+    </section>
+
+    <section class="sec" id="testimonials">
+      <div class="sec-h"><h2>Learner Feedback &amp; Reviews</h2><p>Verified learner reviews &amp; sample feedback entries</p></div>
+      <div class="testi-grid" id="reviewsGrid">
+        <div class="testi-card"><div class="testi-top"><span class="pill">Sample Entry</span><span class="testi-stars">★★★★★</span></div><p>"Clear structure without fluff. Breaking marketing basics into small lessons made daily practice easier."</p><div class="testi-meta">Rohan M. • Marketing Track</div></div>
+        <div class="testi-card"><div class="testi-top"><span class="pill">Sample Entry</span><span class="testi-stars">★★★★★</span></div><p>"Helpful for organizing content ideas and communication steps at my own pace on mobile."</p><div class="testi-meta">Ananya S. • Branding Track</div></div>
+        <div class="testi-card"><div class="testi-top"><span class="pill">Sample Entry</span><span class="testi-stars">★★★★☆</span></div><p>"Transparent checkout and easy portal view to keep track of enrollments and support queries."</p><div class="testi-meta">Deepak K. • Bundle Learner</div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="about">
+      <div class="about-box">
+        <h3>About The Millionaire Skill</h3>
+        <p>We focus on clear, structured, and practical digital skill education organized so learners can study at their own pace.</p>
+        <div class="mission-box"><b>Our Approach</b><span>Keep lessons practical, pricing transparent, and support responsive for every enrolled learner.</span></div>
+      </div>
+    </section>
+
+    <section class="sec" id="compare">
+      <div class="sec-h"><h2>Track Comparison &amp; Overview</h2><p>Compare scope, rating, and pricing across available tracks</p></div>
+      <div id="selectedCmpBox" class="note" style="display:none"></div>
+      <div class="tbl-wrap"><table class="cmp" id="cmpTable"></table></div>
+    </section>
+
+    <section class="sec" id="faq">
+      <div class="sec-h"><h2>Common Questions</h2><p>Helpful answers regarding enrollment, wallet, and support</p></div>
+      <div id="faqList"></div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <b>The Millionaire Skill</b>
+    <div id="footerContactLine" class="selectable">Support WhatsApp: +91 62898 41691 • Email: mdaadilalam123123@gmail.com</div>
+    <div class="f-links">
+      <a href="#courses">Skill Tracks</a><a href="#faq">FAQ</a>
+      <button type="button" onclick="openLegal('terms')">Terms of Use</button>
+      <button type="button" onclick="openLegal('privacy')">Privacy Notice</button>
+      <button type="button" onclick="openLegal('refund')">Verification &amp; Support</button>
+    </div>
+    <div class="f-card">
+      <b style="font-size:13.5px;margin-bottom:4px">Learner Support Desk</b>
+      <p style="font-size:12px;color:var(--mut)">Need help with login, UTR verification, or choosing a track? Reach out directly.</p>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <a id="footerWaBtn" class="btn green" style="margin:0;padding:9px" href="https://wa.me/916289841691" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>
+        <button type="button" class="btn dark" style="margin:0;padding:9px" onclick="copyText('mdaadilalam123123@gmail.com','cMsg')">Copy Email</button>
+      </div>
+      <div class="msg" id="cMsg"></div>
+    </div>
+    <div style="margin-top:14px;font-size:11.5px;color:var(--mut)">© <span id="yrSpan">2026</span> The Millionaire Skill. All rights reserved.</div>
+  </footer>
+</div>
+
+<div id="authView" class="view-hidden">
+  <div style="width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <button type="button" class="btn dark" style="width:auto;margin:0;padding:8px 13px" onclick="backToSiteFromView()">← Back to Site</button>
+    <span style="font-size:12px;color:var(--mut);font-weight:700">LOGIN</span>
+  </div>
+  <div class="auth-top-brand">
+    <div class="auth-brand-row">
+      <div class="brand-styled"><b>The <span class="m-word">Millionaire</span> <span class="s-word">Skill</span></b><small>LEARNER &amp; ADMIN ACCESS</small></div>
+      <button type="button" class="m-btn-sm" onclick="authPhotoInp.click()">+ Add Photo</button>
+    </div>
+    <img id="authLogoImg" class="auth-full-logo" src="https://raw.githubusercontent.com/vedantsahu1496/The-skills/refs/heads/main/SAVE_20261121_150015.jpg" alt="The Millionaire Skill">
+    <div class="auth-photo-slot">
+      <img id="authBannerImg" src="" alt="Login Banner Photo" style="display:none">
+      <div id="authBannerPlaceholder" class="auth-photo-placeholder"><b>✦ The Millionaire Skill ✦</b><span>Upload an extra custom banner/photo here if needed</span></div>
+      <input id="authPhotoInp" type="file" accept="image/*" style="display:none" onchange="onAuthPhotoPick(event)">
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="m-btn-sm" onclick="authPhotoInp.click()">Choose Photo</button>
+        <button type="button" class="m-btn-sm" id="authClearPhotoBtn" style="display:none" onclick="confirmClearAuthPhoto()">Remove Photo</button>
+      </div>
+    </div>
+  </div>
+  <div class="auth-box">
+    <div id="loginBox">
+      <h2 style="font-size:18px;margin-bottom:4px">Login</h2>
+      <div class="note selectable">Demo Student: <b>moassaransari@gmail.com</b> / <b>pass1</b> • Admin: <b>admin@tms.com</b> / <b>admin123</b></div>
+      <label class="lbl">Email Address</label><input id="lEmail" class="inp" type="email" autocomplete="username" placeholder="name@example.com">
+      <label class="lbl">Password</label>
+      <div class="pw-wrap"><input id="lPass" class="inp" type="password" autocomplete="current-password" placeholder="Enter password"><button type="button" class="eye-btn" id="lEyeBtn" onclick="togglePassVisibility('lPass','lEyeBtn')">👁️</button></div>
+      <div class="rem-row">
+        <label class="rem-check"><input type="checkbox" id="remMe"> Remember Me</label>
+        <button type="button" style="background:none;border:0;color:var(--mut);font-size:11.5px;text-decoration:underline" onclick="clearSavedCredentials()">Clear Saved</button>
+      </div>
+      <button type="button" class="btn gold" onclick="login()">Login →</button>
+      <div id="lMsg" class="msg"></div>
+      <button type="button" style="background:none;border:0;color:var(--gold);font-weight:700;font-size:12.5px;text-decoration:underline;margin-top:12px" onclick="showAuth('forgot')">Forgot Password?</button>
+    </div>
+    <div id="forgotBox" style="display:none">
+      <h2 style="font-size:18px;margin-bottom:8px">Reset Password</h2>
+      <label class="lbl">Registered Email</label><input id="fpEmail" class="inp" type="email" placeholder="Enter registered email">
+      <button type="button" class="btn gold" onclick="sendReset()">Verify Email →</button>
+      <div id="fpMsg" class="msg"></div>
+      <div id="resetArea" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--bdr)">
+        <label class="lbl">New Password (min 6 chars)</label>
+        <div class="pw-wrap"><input id="fpNew" class="inp" type="password"><button type="button" class="eye-btn" id="fpNewEye" onclick="togglePassVisibility('fpNew','fpNewEye')">👁️</button></div>
+        <label class="lbl">Confirm Password</label>
+        <div class="pw-wrap"><input id="fpConf" class="inp" type="password"><button type="button" class="eye-btn" id="fpConfEye" onclick="togglePassVisibility('fpConf','fpConfEye')">👁️</button></div>
+        <button type="button" class="btn green" onclick="saveReset()">Save New Password →</button>
+      </div>
+      <button type="button" style="background:none;border:0;color:var(--gold);font-weight:700;font-size:12.5px;text-decoration:underline;margin-top:12px" onclick="showAuth('login')">← Back to Login</button>
+    </div>
+  </div>
+</div>
+
+<div id="dashView" class="view-hidden">
+  <div class="side-backdrop" id="sideBackdrop" onclick="toggleSide(false)"></div>
+  <aside class="side-menu" id="sideMenu">
+    <div>
+      <div class="sm-head">
+        <img id="sideLogoImg" class="brand-banner wide-sm" src="https://raw.githubusercontent.com/vedantsahu1496/The-skills/refs/heads/main/SAVE_20261121_150015.jpg" alt="The Millionaire Skill">
+        <button type="button" class="m-btn-sm" onclick="toggleSide(false)">✕</button>
+      </div>
+      <div class="sm-lbl">Navigation</div>
+      <button type="button" class="sm-item active" data-m="earnings" onclick="onSideNav('earnings')">🏠 <span>Dashboard</span></button>
+      <button type="button" class="sm-item" data-m="team" onclick="onSideNav('team')">👥 <span>My Team</span></button>
+      <button type="button" class="sm-item" data-m="affiliate" onclick="onSideNav('affiliate')">🔗 <span>Affiliate Links</span></button>
+      <button type="button" class="sm-item" data-m="buy" onclick="onSideNav('buy')">↗ <span>Upgrade Course</span></button>
+      <button type="button" class="sm-item" data-m="leaderboard" onclick="onSideNav('leaderboard')">🏆 <span>Leaderboard</span></button>
+      <button type="button" class="sm-item" data-m="trainings" onclick="onSideNav('trainings')">⚡ <span>Trainings</span></button>
+      <button type="button" class="sm-item" data-m="courses" onclick="onSideNav('courses')">🖥 <span>My Courses</span></button>
+      <button type="button" class="sm-item" data-m="vip" onclick="onSideNav('vip')">☆ <span>VIP Access</span></button>
+      <button type="button" class="sm-item" data-m="community" onclick="onSideNav('community')">🌐 <span>Community Links</span></button>
+      <button type="button" class="sm-item" data-m="qualification" onclick="onSideNav('qualification')">🏅 <span>Qualification</span></button>
+    </div>
+
+    <div class="sm-foot-wrap" id="smFootWrap">
+      <div class="sm-popover" id="smPopover">
+        <div class="sm-pop-head" id="smPopHead"></div>
+        <button type="button" class="sm-pop-item" onclick="closeSidePopover();openProfileModal()">👤 <span>Update Profile</span></button>
+        <button type="button" class="sm-pop-item" onclick="closeSidePopover();toggleSideClose();setDTab('wallet')">💼 <span>My Wallet</span></button>
+        <button type="button" class="sm-pop-item logout-item" onclick="closeSidePopover();confirmLogout()">↪ <span>Log out</span></button>
+      </div>
+      <button type="button" class="sm-foot-trigger" id="smFootBtn" onclick="toggleSidePopover(event)"></button>
+    </div>
+  </aside>
+
+  <div class="d-wrap">
+    <div class="d-top">
+      <button type="button" class="menu-only-btn" onclick="toggleSide(true)">☰ Menu</button>
+      <button type="button" class="menu-only-btn" onclick="backToSiteFromView()">← Home</button>
+    </div>
+
+    <div class="prof-hero-card">
+      <div class="prof-hero-main">
+        <div class="av" id="dAv" onclick="openPhotoModal()" style="cursor:pointer"></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:19px;font-weight:900;color:var(--ink);line-height:1.2"><span id="dName">AAADIL</span> <span style="color:var(--gold);font-size:13.5px" id="dTag">{GOD-FIRE 🔥}</span></div>
+          <div style="font-size:13.5px;color:var(--mut);font-weight:600;margin-top:3px" id="dPkg">Nothing</div>
+        </div>
+        <button type="button" class="m-btn-sm" onclick="setDTab('wallet')">💼 Wallet</button>
+      </div>
+    </div>
+
+    <div id="dp-earnings" class="d-pane active">
+      <div class="e-grid">
+        <div class="e-card"><div><span class="chip gold-chip">TODAY</span></div><small>Today's Earning</small><b id="eToday">₹0</b></div>
+        <div class="e-card"><div><span class="chip gold-chip">7 DAYS</span></div><small>7 Days Earnings</small><b id="e7d">₹0</b></div>
+        <div class="e-card"><div><span class="chip gold-chip">30 DAYS</span></div><small>30 Days Earnings</small><b id="e30d">₹0</b></div>
+        <div class="e-card"><div><span class="chip gold-chip">ALL TIME</span></div><small>All Time Earnings</small><b id="eAll">₹0</b></div>
+        <div class="e-card full"><div style="display:flex;justify-content:space-between;align-items:center"><div><small style="margin:0">Industrial Income</small><b id="eInd">₹0</b></div><span class="chip gold-chip">GOLDEN THEME</span></div></div>
+      </div>
+      <div class="w-box">
+        <h3>Activity &amp; Referral Trend</h3>
+        <div class="bars" id="chartBars"></div>
+        <div class="c-tip" id="chartTip"><b>Today</b><span>Referrals: <b>0</b></span><span>Earned: <b>₹0</b></span></div>
+      </div>
+      <div class="w-box">
+        <h3>Recent Team Members</h3>
+        <div id="recentTeam"></div>
+        <button type="button" class="w-btn" style="width:100%;justify-content:center" onclick="setDTab('team')">View Full List</button>
+      </div>
+    </div>
+
+    <div id="dp-wallet" class="d-pane">
+      <div class="wal-act-stack">
+        <button type="button" class="wal-act-btn navy" onclick="openWithdrawModal()">+ Withdraw To Bank</button>
+        <button type="button" class="wal-act-btn navy" onclick="openRechargeWalletModal()">+ Recharge Prepaid Wallet</button>
+        <button type="button" class="wal-act-btn navy" onclick="openTransferModal('wallet_to_prepaid')">+ Transfer Wallet To Prepaid</button>
+        <button type="button" class="wal-act-btn navy" onclick="openTransferModal('cashback_to_wallet')">+ Transfer Cashback To Wallet</button>
+      </div>
+      <div class="wal-bal-stack">
+        <div class="wal-bal-card"><div class="wal-bal-top"><span>Wallet Balance</span><span>₹</span></div><div class="wal-bal-amt" id="walMainBal">0</div><div class="wal-bal-sub">Current wallet balance</div></div>
+        <div class="wal-bal-card"><div class="wal-bal-top"><span>Prepaid Wallet Balance</span><span>₹</span></div><div class="wal-bal-amt" id="walPrepaidBal">0</div><div class="wal-bal-sub">Total prepaid wallet balance</div></div>
+        <div class="wal-bal-card"><div class="wal-bal-top"><span>Paid Amount</span><span>₹</span></div><div class="wal-bal-amt" id="walPaidAmt">0</div><div class="wal-bal-sub">Total paid amount</div></div>
+        <div class="wal-bal-card"><div class="wal-bal-top"><span>Cashback Balance</span><span>₹</span></div><div class="wal-bal-amt" id="walCashbackBal">0</div><div class="wal-bal-sub">Total cashback balance</div></div>
+      </div>
+      <div class="w-box">
+        <div class="wal-tabs">
+          <button type="button" class="wal-tab-btn active" data-wtab="logs" onclick="setWalletTab('logs')">Wallet Logs</button>
+          <button type="button" class="wal-tab-btn" data-wtab="recharge" onclick="setWalletTab('recharge')">Wallet Recharge</button>
+          <button type="button" class="wal-tab-btn" data-wtab="payouts" onclick="setWalletTab('payouts')">Payouts</button>
+        </div>
+        <div class="wal-filters">
+          <div><label class="lbl">Type:</label><select id="walTypeFilter" class="inp" style="margin:0" onchange="walPage=1;renderWalletSection()"><option value="all">All</option><option value="credit">Credit</option><option value="debit">Debit</option></select></div>
+          <div><label class="lbl">Per Page:</label><select id="walPerPage" class="inp" style="margin:0" onchange="walPage=1;renderWalletSection()"><option value="10" selected>10</option><option value="5">5</option><option value="20">20</option></select></div>
+        </div>
+        <div class="wal-tbl-wrap">
+          <table class="wal-tbl">
+            <thead><tr><th>Type</th><th>Balance Before</th><th>Amount</th><th>Balance After</th><th>Note / Date</th></tr></thead>
+            <tbody id="walLogsBody"></tbody>
+          </table>
+        </div>
+        <div class="pg-bar"><span id="walPageInfo">Showing 0 to 0 of 0 transactions</span><div id="walPageCtrl" style="display:flex;gap:5px;align-items:center"></div></div>
+      </div>
+    </div>
+
+    <div id="dp-courses" class="d-pane">
+      <div class="w-box">
+        <div class="row-sp" style="margin-bottom:10px"><h3 style="margin:0">My Courses &amp; Progress</h3><select id="ordFilter" class="inp" style="width:auto;margin:0;padding:6px 10px;font-size:12px" onchange="if(curUser())renderDash(curUser())"><option value="all">All Status</option><option value="Active">Active</option><option value="Pending Verification">Pending Verification</option></select></div>
+        <div id="myCoursesProgress"></div>
+        <hr style="border:0;border-top:1px solid var(--bdr);margin:14px 0">
+        <h3>Enrollment Orders</h3><div id="myOrders"></div>
+      </div>
+    </div>
+
+    <div id="dp-team" class="d-pane">
+      <div class="w-box">
+        <h3>My Team Directory</h3>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <input id="tSearch" class="inp" style="flex:1;min-width:160px;margin:0" placeholder="Search name, email, phone..." oninput="tPage=1;renderTeam()">
+          <select id="tPer" class="inp" style="width:auto;margin:0" onchange="tPage=1;renderTeam()"><option value="10" selected>10 / page</option><option value="5">5 / page</option><option value="20">20 / page</option></select>
+        </div>
+        <div id="teamList"></div>
+        <div class="pg-bar"><span id="tInfo">Showing 0</span><div id="tCtrl" style="display:flex;gap:5px"></div></div>
+      </div>
+    </div>
+
+    <div id="dp-buy" class="d-pane"><div class="w-box"><h3>Upgrade Course / Enroll</h3><div id="dBuyList"></div></div></div>
+    <div id="dp-affiliate" class="d-pane">
+      <div class="w-box">
+        <h3>Affiliate Links &amp; Referral Code</h3>
+        <label class="lbl">Referral Code</label><input id="refCodeInp" class="inp selectable" readonly>
+        <label class="lbl">Invite Link</label><input id="refLinkInp" class="inp selectable" readonly>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn gold" style="width:auto;margin:0" onclick="copyText(refLinkInp.value,'refMsg')">Copy Invite Link</button>
+          <button type="button" class="btn green" style="width:auto;margin:0" onclick="logDemoReferral()">Record Work / Referral (+₹200)</button>
+        </div>
+        <div id="refMsg" class="msg"></div>
+      </div>
+    </div>
+    <div id="dp-leaderboard" class="d-pane"><div class="w-box"><h3>Leaderboard</h3><div id="lbBox"></div></div></div>
+    <div id="dp-trainings" class="d-pane"><div class="w-box"><h3>Trainings</h3><div class="t-row"><div><b>Marketing &amp; Funnel Foundations</b><br><small style="color:var(--mut)">12 Structured Lessons</small></div><span class="chip gold-chip">Included</span></div><div class="t-row"><div><b>Brand Positioning &amp; Communication</b><br><small style="color:var(--mut)">16 Structured Lessons</small></div><span class="chip">Included</span></div></div></div>
+    <div id="dp-vip" class="d-pane"><div class="w-box"><h3>VIP Access</h3><p style="font-size:12.5px;color:var(--mut);margin-bottom:10px">Access all 85+ lessons across Marketing, Branding, Traffic, Influence, and Finance.</p><button type="button" class="btn gold" style="margin-top:0" onclick="setDTab('buy')">Upgrade / View All Tracks →</button></div></div>
+    <div id="dp-community" class="d-pane"><div class="w-box"><h3>Community Links</h3><div class="t-row"><div><b>Official Updates Channel</b></div><a class="w-btn" style="margin:0" href="https://whatsapp.com/channel/0029Vb7863B6mYPIh021dN1b" target="_blank" rel="noopener noreferrer">Open</a></div><div class="t-row"><div><b>Support Desk</b><br><small id="commWaTxt" style="color:var(--mut)">+91 62898 41691</small></div><a id="commWaLink" class="w-btn" style="margin:0" href="https://wa.me/916289841691" target="_blank" rel="noopener noreferrer">Message</a></div></div></div>
+    <div id="dp-qualification" class="d-pane"><div class="w-box"><h3>Qualification Status</h3><p style="font-size:12.5px">Active Track: <b id="qPkgTxt">Nothing</b></p><p style="font-size:12.5px;margin-top:4px">Recorded Referrals: <b id="qTeamTxt">Nothing</b></p><p style="font-size:12.5px;margin-top:4px">KYC Status: <b id="qKycTxt">Pending</b></p></div></div>
+
+    <div id="dp-adminpanel" class="d-pane">
+      <div class="w-box">
+        <h3>Admin Panel</h3>
+        <h4 style="font-size:13.5px;margin:10px 0 6px">1. Logo</h4>
+        <input id="admLogoUrl" class="inp" placeholder="Logo URL">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <button type="button" class="btn gold btn-sm" onclick="admApplyLogoUrl()">Apply Logo</button>
+          <button type="button" class="m-btn-sm" onclick="admLogoFile.click()">Upload</button>
+          <button type="button" class="chip red" onclick="admResetLogo()">Reset</button>
+          <input id="admLogoFile" type="file" accept="image/*" style="display:none" onchange="admOnLogoFile(event)">
+        </div>
+        <h4 style="font-size:13.5px;margin:10px 0 6px">2. Bell Notification</h4>
+        <input id="admNKind" class="inp" value="Update" placeholder="Tag">
+        <input id="admNTitle" class="inp" placeholder="Title">
+        <input id="admNBody" class="inp" placeholder="Message">
+        <button type="button" class="btn green btn-sm" onclick="admPushBellNotif()">+ Push Notification</button>
+        <h4 style="font-size:13.5px;margin:12px 0 6px">3. WhatsApp &amp; UPI</h4>
+        <input id="admWaNum" class="inp" placeholder="916289841691">
+        <input id="admUpiId" class="inp" placeholder="yourupi@bank">
+        <input id="admQrUrl" class="inp" placeholder="Custom QR URL">
+        <button type="button" class="btn gold btn-sm" onclick="admSaveContactQr()">Save WhatsApp &amp; QR</button>
+        <h4 style="font-size:13.5px;margin:12px 0 6px">4. Courses</h4>
+        <input id="admCTitle" class="inp" placeholder="Course Title">
+        <select id="admCCat" class="inp"><option value="starter">starter</option><option value="growth">growth</option><option value="bundle">bundle</option></select>
+        <input id="admCPrice" class="inp" type="number" placeholder="Price">
+        <input id="admCMod" class="inp" placeholder="12 Modules">
+        <button type="button" class="btn gold btn-sm" onclick="admAddCourse()">Add Course</button>
+        <div id="admCourseList" style="margin-top:8px"></div>
+        <h4 style="font-size:13.5px;margin:12px 0 6px">5. Orders</h4>
+        <div id="admOrdersBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button type="button" class="top-btn" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<div class="modal" id="modal">
+  <div class="m-panel" id="confirmModal" style="display:none">
+    <div class="row-sp" style="margin-bottom:8px"><b id="cfTitle" style="font-size:16px">Are you sure?</b><button type="button" class="m-btn-sm" onclick="closeModal()">Close ×</button></div>
+    <p id="cfText" style="font-size:13px;color:var(--mut);margin-bottom:14px"></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button type="button" class="btn dark" style="margin:0" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn gold" id="cfOkBtn" style="margin:0" onclick="runConfirmedAction()">Yes</button>
+    </div>
+  </div>
+
+  <div class="m-panel" id="kycReqModal" style="display:none">
+    <div class="row-sp" style="margin-bottom:10px"><b style="font-size:17px">Complete KYC To Withdraw</b><button type="button" class="m-btn-sm" onclick="closeModal()">✕</button></div>
+    <p style="font-size:13.5px;color:var(--mut);margin:12px 0 18px">🛡️ <b>KYC verification required</b><br>You need to complete your KYC before you can withdraw to your bank account. Complete it from your <a href="#" onclick="event.preventDefault();closeModal();openProfileModal()" style="color:#2563eb;text-decoration:underline;font-weight:700">profile page</a>.</p>
+    <div style="display:flex;justify-content:flex-end;gap:10px">
+      <button type="button" class="btn ghost-btn" style="width:auto;margin:0;padding:9px 16px" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn navy" style="width:auto;margin:0;padding:9px 16px" onclick="closeModal();openProfileModal()">Complete KYC</button>
+    </div>
+  </div>
+
+  <div class="m-panel" id="walletActionModal" style="display:none">
+    <div class="row-sp" style="margin-bottom:6px"><b id="waTitle" style="font-size:17px">Recharge Wallet</b><button type="button" class="m-btn-sm" onclick="closeModal()">✕</button></div>
+    <p id="waDesc" style="font-size:13px;color:var(--mut);margin-bottom:12px"></p>
+    <div id="waExtraFields"></div>
+    <label class="lbl" id="waAmtLabel">Amount</label>
+    <input id="waAmtInp" class="inp" type="number" min="1" placeholder="Enter amount">
+    <div id="waMsg" class="msg"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px">
+      <button type="button" class="btn ghost-btn" style="width:auto;margin:0;padding:9px 16px" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn navy" style="width:auto;margin:0;padding:9px 18px" onclick="submitWalletAction()">Submit</button>
+    </div>
+  </div>
+
+  <div class="m-panel" id="profileModal" style="display:none">
+    <div class="row-sp" style="margin-bottom:10px"><b style="font-size:16px">Update Profile &amp; KYC</b><button type="button" class="m-btn-sm" onclick="closeModal()">Close ×</button></div>
+    <label class="lbl">Full Name</label><input id="prName" class="inp">
+    <label class="lbl">Display Tag</label><input id="prTag" class="inp">
+    <label class="lbl">Phone</label><input id="prPhone" class="inp">
+    <hr style="border:0;border-top:1px solid var(--bdr);margin:10px 0">
+    <label class="lbl">Account Holder Name</label><input id="prHolder" class="inp" placeholder="Name as per bank">
+    <label class="lbl">Bank Account Number</label><input id="prAccNo" class="inp" placeholder="Account number">
+    <label class="lbl">IFSC Code</label><input id="prIfsc" class="inp" placeholder="e.g. SBIN0001234">
+    <label class="lbl">PAN / Aadhaar Last 4</label><input id="prKycDoc" class="inp" placeholder="ID reference">
+    <div id="prMsg" class="msg"></div>
+    <button type="button" class="btn gold" onclick="saveProfileAndKyc()">Save Profile &amp; Verify KYC →</button>
+  </div>
+
+  <div class="m-panel" id="buyModal" style="display:none">
+    <div class="row-sp" style="margin-bottom:10px"><b id="bTitle" style="font-size:16px">Enrollment Checkout</b><button type="button" class="m-btn-sm" onclick="closeModal()">Close ×</button></div>
+    <div class="sum-box" id="sumBox"></div>
+    <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:4px">
+      <div style="flex:1"><label class="lbl">Coupon Code</label><input id="fCoupon" class="inp" style="margin:0" placeholder="TMS10 or SAVE500"></div>
+      <button type="button" class="btn dark" style="width:auto;margin:0;padding:10px 12px" onclick="applyCheckoutCoupon()">Apply</button>
+    </div>
+    <div id="cpMsg" class="msg" style="margin-bottom:8px"></div>
+    <div class="qr-box"><b id="qrLbl">UPI Payment</b><img id="qrImg" alt="UPI QR"><b id="qrUpiLabel" class="selectable"></b></div>
+    <label class="lbl">Final Amount (₹)</label><input id="fAmt" class="inp" readonly>
+    <label class="lbl">Full Name</label><input id="fName" class="inp">
+    <label class="lbl">WhatsApp Number (10 digits)</label><input id="fPhone" class="inp" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+    <label class="lbl">UPI UTR Number (12 digits)</label><input id="fUtr" class="inp" maxlength="12" oninput="this.value=this.value.replace(/\D/g,'').slice(0,12)">
+    <button type="button" class="btn gold" onclick="submitPay()">Submit Enrollment Request →</button>
+    <div id="bMsg" class="msg"></div>
+    <div id="doneBox" style="display:none;margin-top:12px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;padding:12px;border-radius:10px">
+      <b>Enrollment Request Recorded</b>
+      <div id="dReqTxt" class="selectable" style="font-size:12.5px;margin:6px 0"></div>
+      <a id="dWaLink" class="btn green" target="_blank" rel="noopener noreferrer">Share Receipt on WhatsApp →</a>
+    </div>
+  </div>
+
+  <div class="m-panel" id="playerModal" style="display:none">
+    <div class="row-sp" style="margin-bottom:8px"><b id="plTitle" style="font-size:16px">Smart Course Player</b><button type="button" class="m-btn-sm" onclick="closeModal()">Close ×</button></div>
+    <div id="plAccessBadge" class="note" style="margin-bottom:8px"></div>
+    <div class="lesson-box">
+      <div class="row-sp"><b id="plLessonTitle" style="font-size:14px;color:#f5c85c">Lesson 1</b><span id="plResumeTxt" style="font-size:11.5px">0%</span></div>
+      <p id="plLessonDesc" style="font-size:12px;color:#e4e4e7;margin:6px 0 10px"></p>
+      <input type="range" id="plSeek" min="0" max="100" value="0" style="width:100%;accent-color:#d49b27" oninput="onPlayerSeek(this.value)">
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button type="button" class="btn gold" style="width:auto;margin:0;padding:7px 12px" id="plPlayBtn" onclick="togglePlayerPlay()">▶ Play / Pause</button>
+        <button type="button" class="btn dark" style="width:auto;margin:0;padding:7px 12px" onclick="prevLesson()">← Prev</button>
+        <button type="button" class="btn dark" style="width:auto;margin:0;padding:7px 12px" onclick="nextLesson()">Next →</button>
+        <button type="button" class="btn green" style="width:auto;margin:0;padding:7px 12px" onclick="markLessonComplete()">✓ Mark Done</button>
+      </div>
+    </div>
+    <div id="plLessonList"></div>
+    <hr style="border:0;border-top:1px solid var(--bdr);margin:12px 0">
+    <b style="font-size:13.5px">Enrolled Learner Review</b>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <select id="revRating" class="inp" style="width:auto;margin:0"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option></select>
+      <input id="revText" class="inp" style="flex:1;margin:0" placeholder="Write review...">
+    </div>
+    <button type="button" class="btn dark" style="margin-top:8px;padding:8px" onclick="submitCourseReview()">Post Review</button>
+    <div id="revMsg" class="msg"></div>
+  </div>
+
+  <div class="m-panel" id="notifModal" style="display:none">
+    <div class="row-sp" style="margin-bottom:10px"><b style="font-size:16px">Notifications</b><button type="button" class="m-btn-sm" onclick="closeModal()">Close ×</button></div>
+    <div id="notifListBox"></div>
+    <button type="button" class="btn dark" onclick="markAllNotifsRead()">Mark All Read</button>
+  </div>
+
+  <div class="m-panel" id="photoModal" style="display:none">
+    <div class="row-sp" style="margin-bottom:10px"><b style="font-size:16px">Profile Photo</b><button type="button" class="m-btn-sm" onclick="closeModal()">Close ×</button></div>
+    <div style="display:flex;justify-content:center;margin:10px 0"><div class="av" id="pStage" style="width:104px;height:104px;font-size:34px"></div></div>
+    <input id="pFile" class="inp" type="file" accept="image/*" onchange="onPhotoPick(event)">
+    <button type="button" class="btn green" onclick="savePhoto()">Save Photo</button>
+    <button type="button" class="btn red" onclick="confirmClearPhoto()">Remove Photo</button>
+    <div id="pErr" class="msg"></div>
+  </div>
+
+  <div class="m-panel" id="legalModal" style="display:none">
+    <div class="row-sp" style="margin-bottom:10px"><b id="legTitle" style="font-size:16px">Information</b><button type="button" class="m-btn-sm" onclick="closeModal()">Close ×</button></div>
+    <div id="legBody" style="font-size:13px;color:var(--mut)"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const K={users:"tms_users_v11",sess:"tms_active_sess_v1",view:"tms_active_view_v1",savedCreds:"tms_saved_creds_v1",courses:"tms_courses_v7",theme:"tms_theme_v7",admin:"tms_admin_creds_v7",admAuth:"tms_adm_session_v1",authPhoto:"tms_auth_photo_v1",coupons:"tms_coupons_v1",notifs:"tms_notifs_v1",siteCfg:"tms_site_cfg_v1"};
+const DEF_LOGO="https://raw.githubusercontent.com/vedantsahu1496/The-skills/refs/heads/main/SAVE_20261121_150015.jpg";
+const DEF_SITE_CFG={logoUrl:DEF_LOGO,waNumber:"916289841691",upiId:"millionaireskills@upi",customQrUrl:""};
+const DEF_COURSES=[
+  {id:"marketing",cat:"starter",level:"Beginner",duration:"Self-Paced",img:"file_00000000a24082079bd1a0d07ce5ae90.png",badge:"FOUNDATION",save:"50% OFF",title:"Marketing Foundations",desc:"Audience research, funnel structure, messaging clarity, and campaign planning.",modules:"12 Modules",price:999,oldPrice:1999,vip:false,rating:4.8,popularity:92,createdAt:1},
+  {id:"branding",cat:"starter",level:"Beginner–Intermediate",duration:"Self-Paced",img:"file_000000002914821181cc5ff207a5f834.png",badge:"BRANDING",save:"50% OFF",title:"Personal & Digital Branding",desc:"Consistent voice, visual identity, and content habits across platforms.",modules:"16 Modules",price:2499,oldPrice:4999,vip:false,rating:4.7,popularity:84,createdAt:2},
+  {id:"traffic",cat:"growth",level:"Intermediate",duration:"Self-Paced",img:"IMG-20261120-WA8600.jpg",badge:"GROWTH",save:"50% OFF",title:"Organic & Paid Traffic",desc:"Discovery channels, campaign testing, analytics basics, and sustainable reach.",modules:"20 Modules",price:4999,oldPrice:9999,vip:false,rating:4.9,popularity:96,createdAt:3},
+  {id:"influence",cat:"growth",level:"Intermediate",duration:"Self-Paced",img:"IMG-20261120-WA5578.jpg",badge:"COMMUNICATION",save:"50% OFF",title:"Communication & Influence",desc:"Clear writing, presentations, client conversations, and consultative skills.",modules:"22 Modules",price:9999,oldPrice:19999,vip:false,rating:4.8,popularity:88,createdAt:4},
+  {id:"finance",cat:"bundle",level:"All Levels",duration:"Full Access",img:"IMG-20261120-WA2541.jpg",badge:"COMPLETE BUNDLE",save:"BUNDLE SAVING",title:"Finance & All-Access Bundle",desc:"Budgeting fundamentals, financial discipline, and all 85+ modules.",modules:"All 85+ Modules",price:14999,oldPrice:29999,vip:true,rating:5.0,popularity:99,createdAt:5}
+];
+const DEF_COUPONS=[{code:"TMS10",type:"percent",value:10,expiry:"2027-12-31"},{code:"SAVE500",type:"fixed",value:500,expiry:"2027-12-31"}];
+const DEF_NOTIFS=[{id:"n1",kind:"Offer",title:"Coupon TMS10 Available",body:"Use TMS10 at checkout for 10% discount.",unread:true},{id:"n2",kind:"Update",title:"Live Wallet & Logs",body:"All wallet balances and logs update from real actions.",unread:true}];
+const FAQS=[
+  {q:"How do Wallet Balance, Prepaid Wallet, Paid Amount, and Cashback work?",a:"Every recharge, withdrawal, and transfer updates real balances and records a log with Balance Before, Amount, and Balance After."},
+  {q:"How does Withdraw To Bank check KYC?",a:"If KYC is incomplete, clicking Withdraw To Bank prompts you to complete KYC from your profile first."},
+  {q:"Are sessions and wallet entries saved?",a:"Yes, they persist locally across page refreshes."}
+];
+
+let selC=null,appliedDiscount=0,resetEm="",tempImg="",tPage=1,activeCat="all",pendingConfirmFn=null;
+let playerCourse=null,playerLessons=[],playerIdx=0,playerSec=0,playerTimer=null,cmpSelection=[],lastChartPts=[];
+let walTab="logs",walPage=1,curWalletMode="recharge";
+
+const rJ=(k,fb)=>{try{return JSON.parse(localStorage.getItem(k))??fb;}catch{return fb;}};
+const wJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+const getS=(k)=>{try{return localStorage.getItem(k)||sessionStorage.getItem(k)||"";}catch{return "";}};
+const setS=(k,v)=>{try{localStorage.setItem(k,v);sessionStorage.setItem(k,v);}catch{}};
+const delS=(k)=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k);}catch{}};
+const inr=n=>"₹"+(parseInt(n,10)||0).toLocaleString("en-IN");
+const numVal=n=>Math.max(0,parseInt(n,10)||0);
+const showM=(id,txt,mode="err")=>{const el=document.getElementById(id);el.className="msg "+mode;el.textContent=txt;};
+
+function notify(text,mode="ok"){const wrap=document.getElementById("toastWrap"),d=document.createElement("div");d.className="toast "+mode;d.innerHTML=`<span>${text}</span><button type="button" style="background:none;border:0;color:#fff;font-weight:800" onclick="this.parentElement.remove()">×</button>`;wrap.appendChild(d);setTimeout(()=>d.remove(),2800);}
+function getSiteCfg(){return{...DEF_SITE_CFG,...rJ(K.siteCfg,{})};}
+function saveSiteCfg(p){const n={...getSiteCfg(),...p};wJ(K.siteCfg,n);applySiteCfg();return n;}
+function formatWaDisplay(num){const dg=String(num||"").replace(/\D/g,"")||"916289841691";return dg.length===12&&dg.startsWith("91")?`+91 ${dg.slice(2,7)} ${dg.slice(7)}`:`+${dg}`;}
+function buildQrSrc(amt,cfg){if(cfg.customQrUrl)return cfg.customQrUrl;const upi=cfg.upiId||"millionaireskills@upi";return"https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent(`upi://pay?pa=${upi}&pn=TheMillionaireSkill&am=${amt}&cu=INR`);}
+function applySiteCfg(){const cfg=getSiteCfg(),logo=cfg.logoUrl||DEF_LOGO;if(hdrLogoImg)hdrLogoImg.src=logo;if(authLogoImg)authLogoImg.src=logo;if(sideLogoImg)sideLogoImg.src=logo;const wa=String(cfg.waNumber||"916289841691").replace(/\D/g,"")||"916289841691";if(footerContactLine)footerContactLine.textContent=`Support WhatsApp: ${formatWaDisplay(wa)} • Email: mdaadilalam123123@gmail.com`;if(footerWaBtn)footerWaBtn.href=`https://wa.me/${wa}`;if(commWaTxt)commWaTxt.textContent=formatWaDisplay(wa);if(commWaLink)commWaLink.href=`https://wa.me/${wa}`;}
+
+function getCoupons(){let cp=rJ(K.coupons,null);if(!Array.isArray(cp)||!cp.length){cp=DEF_COUPONS.slice();wJ(K.coupons,cp);}return cp;}
+function getNotifs(){let n=rJ(K.notifs,null);if(!Array.isArray(n)||!n.length){n=DEF_NOTIFS.slice();wJ(K.notifs,n);}return n;}
+function pushNotif(kind,title,body){const n=getNotifs();n.unshift({id:"n-"+Date.now(),kind,title,body,unread:true});wJ(K.notifs,n);syncNotifBadge();}
+function syncNotifBadge(){const c=getNotifs().filter(x=>x.unread).length;notifBadge.textContent=String(c);notifBadge.classList.toggle("show",c>0);}
+function openNotificationsModal(){notifListBox.innerHTML=getNotifs().map(n=>`<div class="t-row"><div><b>${n.title}</b> <span class="pill">${n.kind}</span><br><small style="color:var(--mut)">${n.body}</small></div><span class="chip ${n.unread?"gold-chip":""}">${n.unread?"New":"Read"}</span></div>`).join("");hideAllModalPanels();notifModal.style.display="block";modal.classList.add("open");}
+function markAllNotifsRead(){wJ(K.notifs,getNotifs().map(x=>({...x,unread:false})));syncNotifBadge();openNotificationsModal();notify("All read.");}
+
+function renderAuthBannerPhoto(){const s=localStorage.getItem(K.authPhoto)||"";if(s){authBannerImg.src=s;authBannerImg.style.display="block";authBannerPlaceholder.style.display="none";authClearPhotoBtn.style.display="inline-block";}else{authBannerImg.removeAttribute("src");authBannerImg.style.display="none";authBannerPlaceholder.style.display="block";authClearPhotoBtn.style.display="none";}}
+function onAuthPhotoPick(e){const f=e.target.files?.[0];if(!f||!f.type.startsWith("image/")||f.size>4*1024*1024)return notify("Select image under 4MB.","err");const r=new FileReader();r.onload=ev=>{localStorage.setItem(K.authPhoto,ev.target.result);renderAuthBannerPhoto();notify("Photo updated.");};r.readAsDataURL(f);}
+function confirmClearAuthPhoto(){askConfirm("Remove Login Photo?","Remove photo from login header?","Yes, Remove",()=>{localStorage.removeItem(K.authPhoto);authPhotoInp.value="";renderAuthBannerPhoto();notify("Removed.");},true);}
+
+function hideAllModalPanels(){confirmModal.style.display=kycReqModal.style.display=walletActionModal.style.display=profileModal.style.display=buyModal.style.display=playerModal.style.display=notifModal.style.display=photoModal.style.display=legalModal.style.display="none";}
+function askConfirm(title,msg,ok,fn,danger=false){pendingConfirmFn=fn;cfTitle.textContent=title;cfText.textContent=msg;cfOkBtn.textContent=ok;cfOkBtn.className="btn "+(danger?"red":"gold");cfOkBtn.style.margin="0";hideAllModalPanels();confirmModal.style.display="block";modal.classList.add("open");}
+function runConfirmedAction(){const fn=pendingConfirmFn;pendingConfirmFn=null;closeModal();if(typeof fn==="function")fn();}
+function confirmLogout(){askConfirm("Confirm Logout","Log out of current session?","Yes, Logout",()=>logout(),true);}
+function confirmClearPhoto(){askConfirm("Remove Profile Photo?","Remove profile photo?","Yes, Remove",()=>clearPhoto(),true);}
+
+function getAdminCreds(){return rJ(K.admin,{email:"admin@tms.com",password:"admin123"});}
+function getUsers(){
+  let u=rJ(K.users,null);
+  if(!Array.isArray(u)||!u.length){
+    u=[{studentId:"TMS-STU-1001",name:"AAADIL",tag:"{GOD-FIRE 🔥}",email:"moassaransari@gmail.com",phone:"6289841691",password:"pass1",photo:"",walletBalance:0,prepaidBalance:0,paidAmount:0,cashbackBalance:0,kyc:{verified:false,holder:"",accountNo:"",ifsc:"",docRef:""},walletLogs:[],earningLogs:[],orders:[],team:[],wishlist:[],progress:{},reviews:[]}];
+    wJ(K.users,u);
+  }
+  return u.map(x=>({walletBalance:0,prepaidBalance:0,paidAmount:0,cashbackBalance:0,kyc:{verified:false,holder:"",accountNo:"",ifsc:"",docRef:""},walletLogs:[],earningLogs:[],orders:[],team:[],wishlist:[],progress:{},reviews:[],...x}));
+}
+function getCourses(){let c=rJ(K.courses,null);if(!Array.isArray(c)||!c.length){c=DEF_COURSES.map(x=>({...x}));wJ(K.courses,c);}return c.map((it,i)=>{const fb=DEF_COURSES[i]||DEF_COURSES[0];return{...fb,...it,rating:Number(it.rating||fb.rating||4.8),popularity:Number(it.popularity||fb.popularity||85),createdAt:Number(it.createdAt||i+1)};});}
+function curUser(){const em=getS(K.sess);return em?getUsers().find(u=>u.email.toLowerCase()===em.toLowerCase())||null:null;}
+function isAdminSession(){return getS(K.admAuth)==="1";}
+function modUser(fn){const u=curUser();if(!u)return null;const all=getUsers(),t=all.find(x=>x.email.toLowerCase()===u.email.toLowerCase());if(!t)return null;fn(t);wJ(K.users,all);return t;}
+
+function applyTheme(){const t=localStorage.getItem(K.theme)||"t-dark";document.body.className=t==="t-dark"?"":t;if(themeLbl)themeLbl.textContent=t==="t-midnight"?"Dark":(t==="t-light"?"Light":"Gold");}
+function cycleTheme(){const o=["t-dark","t-midnight","t-light"],n=o[(o.indexOf(localStorage.getItem(K.theme)||"t-dark")+1)%o.length];localStorage.setItem(K.theme,n);applyTheme();notify("Theme updated.");}
+
+function toggleSidePopover(ev){if(ev)ev.stopPropagation();const u=curUser();if(!u)return;const av=u.photo?`<img src="${u.photo}" alt="${u.name}">`:(u.name||"A")[0].toUpperCase();smPopHead.innerHTML=`<div class="t-av">${av}</div><div style="min-width:0;flex:1"><b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${[u.name||"AAADIL",u.tag||""].filter(Boolean).join(" ")}</b><small class="selectable" style="font-size:11.5px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.email||""}</small></div>`;smPopover.classList.toggle("open");}
+function closeSidePopover(){smPopover.classList.remove("open");}
+document.addEventListener("click",e=>{if(smPopover.classList.contains("open")&&!smFootWrap.contains(e.target))closeSidePopover();});
+
+function openProfileModal(){const u=curUser();if(!u)return showAuth("login");prName.value=u.name||"";prTag.value=u.tag||"";prPhone.value=u.phone||"";const k=u.kyc||{};prHolder.value=k.holder||"";prAccNo.value=k.accountNo||"";prIfsc.value=k.ifsc||"";prKycDoc.value=k.docRef||"";prMsg.className="msg";hideAllModalPanels();profileModal.style.display="block";modal.classList.add("open");}
+function saveProfileAndKyc(){const nm=prName.value.trim(),tag=prTag.value.trim(),ph=prPhone.value.trim(),holder=prHolder.value.trim(),accNo=prAccNo.value.trim(),ifsc=prIfsc.value.trim().toUpperCase(),docRef=prKycDoc.value.trim();if(nm.length<2)return showM("prMsg","Enter full name.");const ok=Boolean(holder.length>=2&&accNo.length>=6&&ifsc.length>=6&&docRef.length>=4);const up=modUser(u=>{u.name=nm;u.tag=tag;u.phone=ph;u.kyc={verified:ok,holder,accountNo:accNo,ifsc,docRef};});if(up){renderDash(up);showM("prMsg",ok?"Profile saved & KYC Verified!":"Saved. Fill all Bank & KYC fields to verify.",ok?"ok":"warn");notify(ok?"KYC Verified.":"Profile updated.");}}
+
+function setWalletTab(t){walTab=t;walPage=1;document.querySelectorAll(".wal-tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.wtab===t));renderWalletSection();}
+function openWithdrawModal(){const u=curUser();if(!u)return showAuth("login");if(!u.kyc?.verified){hideAllModalPanels();kycReqModal.style.display="block";modal.classList.add("open");return;}curWalletMode="withdraw";waTitle.textContent="Withdraw To Bank";waDesc.textContent=`Available Wallet: ${inr(numVal(u.walletBalance))} • ${u.kyc.holder} (${u.kyc.ifsc})`;waExtraFields.innerHTML="";waAmtLabel.textContent="Withdrawal Amount (₹)";waAmtInp.value="";waMsg.className="msg";hideAllModalPanels();walletActionModal.style.display="block";modal.classList.add("open");}
+function openRechargeWalletModal(){const u=curUser();if(!u)return showAuth("login");curWalletMode="recharge";waTitle.textContent="Recharge Wallet";waDesc.textContent="Recharge your prepaid wallet balance to make purchases for new accounts.";waExtraFields.innerHTML=`<label class="lbl">Note (Optional)</label><input id="waRefInp" class="inp" placeholder="Prepaid recharge">`;waAmtLabel.textContent="Amount";waAmtInp.value="";waMsg.className="msg";hideAllModalPanels();walletActionModal.style.display="block";modal.classList.add("open");}
+function openTransferModal(mode){const u=curUser();if(!u)return showAuth("login");curWalletMode=mode;waTitle.textContent=mode==="wallet_to_prepaid"?"Transfer Wallet To Prepaid":"Transfer Cashback To Wallet";waDesc.textContent=mode==="wallet_to_prepaid"?`Wallet: ${inr(numVal(u.walletBalance))} → Prepaid: ${inr(numVal(u.prepaidBalance))}`:`Cashback: ${inr(numVal(u.cashbackBalance))} → Wallet: ${inr(numVal(u.walletBalance))}`;waExtraFields.innerHTML="";waAmtLabel.textContent="Transfer Amount (₹)";waAmtInp.value="";waMsg.className="msg";hideAllModalPanels();walletActionModal.style.display="block";modal.classList.add("open");}
+
+function submitWalletAction(){
+  const u=curUser();if(!u)return showAuth("login");
+  const amt=parseInt(waAmtInp.value,10);if(!amt||amt<=0)return showM("waMsg","Enter a valid amount.");
+  const dt=new Date().toISOString().slice(0,10);let done=false;
+  modUser(x=>{
+    x.walletBalance=numVal(x.walletBalance);x.prepaidBalance=numVal(x.prepaidBalance);x.paidAmount=numVal(x.paidAmount);x.cashbackBalance=numVal(x.cashbackBalance);
+    x.walletLogs=Array.isArray(x.walletLogs)?x.walletLogs:[];
+    if(curWalletMode==="recharge"){const b=x.prepaidBalance;x.prepaidBalance=b+amt;x.paidAmount+=amt;x.walletLogs.unshift({id:"wl-"+Date.now(),category:"recharge",type:"credit",before:b,amount:amt,after:x.prepaidBalance,note:(document.getElementById("waRefInp")?.value||"").trim()||"Prepaid Recharge",date:dt});done=true;}
+    else if(curWalletMode==="withdraw"){if(amt>x.walletBalance){showM("waMsg",`Insufficient Wallet Balance (${inr(x.walletBalance)}).`);return;}const b=x.walletBalance;x.walletBalance=b-amt;x.walletLogs.unshift({id:"wl-"+Date.now(),category:"payouts",type:"debit",before:b,amount:amt,after:x.walletBalance,note:`Bank Withdrawal (${x.kyc?.ifsc||"Bank"})`,date:dt});done=true;}
+    else if(curWalletMode==="wallet_to_prepaid"){if(amt>x.walletBalance){showM("waMsg",`Insufficient Wallet Balance (${inr(x.walletBalance)}).`);return;}const b=x.walletBalance;x.walletBalance=b-amt;x.prepaidBalance+=amt;x.walletLogs.unshift({id:"wl-"+Date.now(),category:"logs",type:"debit",before:b,amount:amt,after:x.walletBalance,note:"Transfer Wallet → Prepaid",date:dt});done=true;}
+    else if(curWalletMode==="cashback_to_wallet"){if(amt>x.cashbackBalance){showM("waMsg",`Insufficient Cashback (${inr(x.cashbackBalance)}).`);return;}const b=x.walletBalance;x.cashbackBalance-=amt;x.walletBalance=b+amt;x.walletLogs.unshift({id:"wl-"+Date.now(),category:"logs",type:"credit",before:b,amount:amt,after:x.walletBalance,note:"Transfer Cashback → Wallet",date:dt});done=true;}
+  });
+  if(done){closeModal();if(curUser())renderDash(curUser());notify("Wallet updated ("+inr(amt)+").");}
+}
+
+function renderWalletSection(){
+  const u=curUser();if(!u)return;
+  walMainBal.textContent=String(numVal(u.walletBalance));
+  walPrepaidBal.textContent=String(numVal(u.prepaidBalance));
+  walPaidAmt.textContent=String(numVal(u.paidAmount));
+  walCashbackBal.textContent=String(numVal(u.cashbackBalance));
+  const tf=(walTypeFilter?.value||"all").toLowerCase(),per=parseInt(walPerPage?.value,10)||10;
+  const fil=(u.walletLogs||[]).filter(it=>{if(walTab==="recharge"&&it.category!=="recharge")return false;if(walTab==="payouts"&&it.category!=="payouts")return false;if(tf!=="all"&&String(it.type).toLowerCase()!==tf)return false;return true;});
+  const total=fil.length,pages=Math.max(1,Math.ceil(total/per));walPage=Math.min(Math.max(1,walPage),pages);
+  const s=(walPage-1)*per,e=Math.min(s+per,total),slice=fil.slice(s,e);
+  walLogsBody.innerHTML=slice.length?slice.map(r=>{const cr=r.type==="credit";return`<tr><td><span class="type-badge ${cr?"credit":"debit"}">${cr?"Credit":"Debit"}</span></td><td>${inr(r.before)}</td><td class="${cr?"amt-credit":"amt-debit"}">${inr(r.amount)}</td><td>${inr(r.after)}</td><td><small style="color:var(--mut)">${r.note||""} • ${r.date||""}</small></td></tr>`;}).join(""):`<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--mut)">No transactions yet.</td></tr>`;
+  walPageInfo.textContent=total?`Showing ${s+1} to ${e} of ${total} transactions`:"Showing 0 to 0 of 0 transactions";
+  let ctrl=`<button type="button" class="pg-btn" onclick="walPage--;renderWalletSection()" ${walPage<=1?"disabled":""}>&lt;</button>`;
+  for(let p=1;p<=pages;p++)ctrl+=`<button type="button" class="pg-btn ${p===walPage?"active":""}" onclick="walPage=${p};renderWalletSection()">${p}</button>`;
+  ctrl+=`<button type="button" class="pg-btn" onclick="walPage++;renderWalletSection()" ${walPage>=pages?"disabled":""}>&gt;</button>`;
+  walPageCtrl.innerHTML=ctrl;
+}
+
+function isoDateOffset(d=0){const dt=new Date();dt.setHours(0,0,0,0);dt.setDate(dt.getDate()-d);return dt.toISOString().slice(0,10);}
+function shortDateLabel(iso){const d=new Date(iso+"T00:00:00");return isNaN(d.getTime())?iso:d.toLocaleDateString("en-US",{month:"short",day:"numeric"});}
+function computeEarningsSummary(u){
+  const logs=Array.isArray(u?.earningLogs)?u.earningLogs:[],todayStr=isoDateOffset(0);
+  const c7=new Date();c7.setHours(0,0,0,0);c7.setDate(c7.getDate()-6);
+  const c30=new Date();c30.setHours(0,0,0,0);c30.setDate(c30.getDate()-29);
+  let tAmt=0,sAmt=0,mAmt=0,aAmt=0;
+  for(const it of logs){const a=Number(it.amount)||0,ds=String(it.date||todayStr).slice(0,10),dob=new Date(ds+"T00:00:00");aAmt+=a;if(ds===todayStr)tAmt+=a;if(!isNaN(dob)&&dob>=c7)sAmt+=a;if(!isNaN(dob)&&dob>=c30)mAmt+=a;}
+  const pts=[];for(let i=6;i>=0;i--){const ds=isoDateOffset(i),dl=logs.filter(x=>String(x.date||"").slice(0,10)===ds),sum=dl.reduce((ac,x)=>ac+(Number(x.amount)||0),0);pts.push({day:shortDateLabel(ds),refs:dl.length,earn:inr(sum),raw:sum});}
+  const mx=Math.max(1,...pts.map(p=>p.raw));pts.forEach(p=>{p.h=p.raw>0?Math.max(18,Math.round((p.raw/mx)*92)):6;});
+  return{today:inr(tAmt),sevenDays:inr(sAmt),thirtyDays:inr(mAmt),allTime:inr(aAmt),industrial:inr(aAmt),pts};
+}
+
+function toggleWishlist(id){const u=curUser();if(!u){notify("Login first.","warn");showAuth("login");return;}modUser(x=>{x.wishlist=x.wishlist||[];const i=x.wishlist.indexOf(id);if(i>-1)x.wishlist.splice(i,1);else x.wishlist.push(id);});renderCourses();}
+function toggleCompareTrack(id){const i=cmpSelection.indexOf(id);if(i>-1)cmpSelection.splice(i,1);else{if(cmpSelection.length>=3)cmpSelection.shift();cmpSelection.push(id);}renderSelectedComparison();}
+function renderSelectedComparison(){const all=getCourses();if(!cmpSelection.length){selectedCmpBox.style.display="none";return;}const pk=cmpSelection.map(id=>all.find(c=>c.id===id)).filter(Boolean);selectedCmpBox.style.display="block";selectedCmpBox.innerHTML=`<b>Comparison (${pk.length}/3):</b> `+pk.map(c=>`<span class="badge-chip">${c.title} • ${inr(c.price)} • ${c.modules}</span>`).join(" ");}
+function setCourseCat(cat){activeCat=cat;document.querySelectorAll(".cat-pill").forEach(b=>b.classList.toggle("active",b.dataset.cat===cat));renderCourses();}
+
+function renderCourses(){
+  const all=getCourses();statTracks.textContent=all.length+" Tracks";
+  const q=(courseSearch?.value||"").trim().toLowerCase(),sort=courseSort?.value||"default",pf=priceFilter?.value||"all",wish=new Set(curUser()?.wishlist||[]);
+  const list=all.map((c,idx)=>({c,idx})).filter(({c})=>{if(activeCat!=="all"&&c.cat!==activeCat)return false;if(pf==="under3k"&&c.price>=3000)return false;if(pf==="3kTo10k"&&(c.price<3000||c.price>10000))return false;if(pf==="above10k"&&c.price<=10000)return false;return!q||(c.title+c.desc+c.badge+c.modules+c.level+c.cat).toLowerCase().includes(q);});
+  if(sort==="low")list.sort((a,b)=>(a.c.price||0)-(b.c.price||0));if(sort==="high")list.sort((a,b)=>(b.c.price||0)-(a.c.price||0));if(sort==="rating")list.sort((a,b)=>(b.c.rating||0)-(a.c.rating||0));if(sort==="popular")list.sort((a,b)=>(b.c.popularity||0)-(a.c.popularity||0));if(sort==="latest")list.sort((a,b)=>(b.c.createdAt||0)-(a.c.createdAt||0));
+  coursesGrid.innerHTML=list.length?list.map(({c,idx})=>`<article class="card ${c.vip?"vip":""}"><div><div class="img-wrap"><img src="${c.img}" alt="${c.title}"><button type="button" class="wish-btn ${wish.has(c.id)?"saved":""}" onclick="toggleWishlist('${c.id}')">${wish.has(c.id)?"♥ Saved":"♡ Wishlist"}</button></div><div class="row-sp"><span class="pill">${c.badge} • ★${c.rating}</span><span class="save">${c.save}</span></div><div class="c-t">${c.title}</div><div class="c-d">${c.desc}</div></div><div><div class="c-m"><span>${c.level} • ${c.duration}</span><span>${c.modules}</span></div><div class="c-p">${inr(c.price)} <s>${inr(c.oldPrice)}</s></div><div class="card-act-row"><button type="button" class="btn dark" style="margin:0;padding:8px;font-size:12px" onclick="openCoursePlayer(${idx},true)">▶ Preview</button><button type="button" class="btn gold" style="margin:0;padding:8px;font-size:12px" onclick="openBuy(${idx})">Enroll →</button></div></div></article>`).join(""):`<div class="empty-st" style="grid-column:1/-1">No tracks found.</div>`;
+  cmpTable.innerHTML=`<thead><tr><th>Track</th><th>Scope</th><th>Rating</th><th>Fee</th><th>Action</th></tr></thead><tbody>${all.map((c,i)=>`<tr><td><b>${c.title}</b></td><td>${c.modules}</td><td>★ ${c.rating}</td><td><b>${inr(c.price)}</b></td><td><button type="button" class="btn ghost-btn btn-sm" style="margin-right:4px" onclick="toggleCompareTrack('${c.id}')">+ Compare</button><button type="button" class="btn gold btn-sm" onclick="openBuy(${i})">Enroll</button></td></tr>`).join("")}</tbody>`;
+  dBuyList.innerHTML=all.map((c,i)=>`<div class="t-row"><div><b>${c.title} (${inr(c.price)})</b><br><small style="color:var(--mut)">${c.level} • ${c.modules}</small></div><div style="display:flex;gap:6px"><button type="button" class="m-btn-sm" onclick="openCoursePlayer(${i},false)">Player</button><button type="button" class="btn gold" style="width:auto;margin:0;padding:8px 12px" onclick="openBuy(${i})">Enroll</button></div></div>`).join("");
+  renderSelectedComparison();
+}
+
+function renderFaq(){faqList.innerHTML=FAQS.map((f,i)=>`<div class="faq-item ${i===0?"open":""}" id="fq-${i}"><button type="button" class="faq-q" onclick="fq-${i}.classList.toggle('open')"><span>${f.q}</span><span>+</span></button><div class="faq-a">${f.a}</div></div>`).join("");}
+function syncHeader(){const u=curUser();hdrBtn.textContent=u?"Dashboard":"Login";guestBox.style.display=u?"none":"block";userBox.style.display=u?"grid":"none";dLogin.style.display=u?"none":"block";dDash.style.display=u?"block":"none";dOut.style.display=u?"block":"none";}
+function hideViews(){toggleDrawer(false);toggleSideClose();closeModal();siteView.classList.add("view-hidden");authView.classList.add("view-hidden");dashView.classList.add("view-hidden");}
+function showSite(){setS(K.view,"site");applyTheme();applySiteCfg();renderCourses();syncHeader();syncNotifBadge();hideViews();siteView.classList.remove("view-hidden");window.scrollTo(0,0);}
+function backToSiteFromView(){showSite();}
+function showAuth(mode="login"){setS(K.view,"auth");applyTheme();applySiteCfg();renderAuthBannerPhoto();const s=rJ(K.savedCreds,null);if(s?.email){lEmail.value=s.email;lPass.value=s.password||"";remMe.checked=true;}hideViews();authView.classList.remove("view-hidden");loginBox.style.display=mode==="login"?"block":"none";forgotBox.style.display=mode==="forgot"?"block":"none";lMsg.className=fpMsg.className="msg";window.scrollTo(0,0);}
+function showDash(tab="earnings"){const u=curUser();if(!u)return showAuth("login");setS(K.view,"dash");applyTheme();applySiteCfg();renderCourses();syncNotifBadge();hideViews();dashView.classList.remove("view-hidden");renderDash(u);setDTab(tab);window.scrollTo(0,0);}
+function ensureActiveView(){const v=getS(K.view),u=curUser();if(v==="dash"&&u){hideViews();dashView.classList.remove("view-hidden");renderDash(u);setDTab(isAdminSession()?"adminpanel":"earnings");return;}if(v==="auth"){hideViews();authView.classList.remove("view-hidden");renderAuthBannerPhoto();return;}hideViews();siteView.classList.remove("view-hidden");}
+function onHdrClick(){curUser()?showDash("earnings"):showAuth("login");}
+function toggleDrawer(f){drawer.classList.toggle("open",typeof f==="boolean"?f:undefined);}
+function toggleSide(f){const u=curUser();if(!u)return toggleSideClose();const open=typeof f==="boolean"?f:!sideMenu.classList.contains("open");if(open)renderDash(u);closeSidePopover();sideMenu.classList.toggle("open",open);sideBackdrop.classList.toggle("open",open);}
+function toggleSideClose(){closeSidePopover();sideMenu.classList.remove("open");sideBackdrop.classList.remove("open");}
+function onSideNav(t){toggleSideClose();setDTab(t);}
+
+function login(){
+  const em=lEmail.value.trim().toLowerCase(),pw=lPass.value,adm=getAdminCreds();
+  if(remMe.checked)wJ(K.savedCreds,{email:lEmail.value.trim(),password:pw});
+  if(em===String(adm.email||"").trim().toLowerCase()&&pw===adm.password){setS(K.admAuth,"1");const au=getUsers()[0];if(au)setS(K.sess,au.email);syncHeader();notify("Admin active.");showDash("adminpanel");return;}
+  delS(K.admAuth);
+  const hit=getUsers().find(u=>u.email.toLowerCase()===em&&u.password===pw);
+  if(!hit)return showM("lMsg","Invalid email or password.");
+  setS(K.sess,hit.email);syncHeader();notify("Welcome, "+(hit.name||"Learner")+".");showDash("earnings");
+}
+function logout(){delS(K.sess);delS(K.admAuth);toggleSideClose();syncHeader();notify("Logged out.");showSite();}
+function clearSavedCredentials(){localStorage.removeItem(K.savedCreds);remMe.checked=false;notify("Saved info cleared.");}
+function togglePassVisibility(iid,bid){const i=document.getElementById(iid),b=document.getElementById(bid);if(!i)return;const sh=i.type==="password";i.type=sh?"text":"password";if(b)b.textContent=sh?"👁️‍🗨️":"👁️";}
+function sendReset(){const em=fpEmail.value.trim().toLowerCase();if(!getUsers().some(u=>u.email.toLowerCase()===em))return showM("fpMsg","Email not found.");resetEm=em;resetArea.style.display="block";showM("fpMsg","Reset enabled for "+em,"ok");}
+function saveReset(){const n=fpNew.value,c=fpConf.value;if(!resetEm||n.length<6||n!==c)return showM("fpMsg","Password must be 6+ chars and match.");const all=getUsers(),u=all.find(x=>x.email.toLowerCase()===resetEm);if(u)u.password=n;wJ(K.users,all);resetEm="";notify("Password updated.");showAuth("login");showM("lMsg","Password updated.","ok");}
+
+function setDTab(t){
+  const valid=["earnings","wallet","team","courses","buy","affiliate","leaderboard","trainings","vip","community","qualification","adminpanel"];
+  let target=valid.includes(t)?t:"earnings";
+  if(target==="adminpanel"&&!isAdminSession()){notify("Admin login required.","warn");target="earnings";}
+  document.querySelectorAll(".sm-item").forEach(b=>b.classList.toggle("active",b.dataset.m===target));
+  document.querySelectorAll(".d-pane").forEach(p=>p.classList.toggle("active",p.id==="dp-"+target));
+  const u=curUser();
+  if(target==="wallet")renderWalletSection();
+  if(target==="team")renderTeam();
+  if(target==="affiliate"&&u){const code=u.studentId||"TMS-STU";refCodeInp.value=code;refLinkInp.value=`${location.origin}${location.pathname}?ref=${encodeURIComponent(code)}`;}
+  if(target==="adminpanel")renderAdminPanel();
+}
+function renderAv(el,u){if(!u)return;el.innerHTML=u.photo?`<img src="${u.photo}" alt="${u.name}">`:(u.name||"L")[0].toUpperCase();}
+function setChartTip(pt){if(pt)chartTip.innerHTML=`<b>${pt.day}</b><span>Referrals: <b>${pt.refs}</b></span><span>Earned: <b>${pt.earn}</b></span>`;}
+
+function renderDash(u){
+  if(!u)return;
+  renderAv(dAv,u);dName.textContent=u.name||"AAADIL";dTag.textContent=u.tag||"";
+  const ord=u.orders||[],tm=u.team||[],act=ord.filter(o=>o.status==="Active");
+  dPkg.textContent=act.length?act[act.length-1].pkg:(ord.length?ord[ord.length-1].pkg:"Nothing");
+  const sum=computeEarningsSummary(u);
+  eToday.textContent=sum.today;e7d.textContent=sum.sevenDays;e30d.textContent=sum.thirtyDays;eAll.textContent=sum.allTime;eInd.textContent=sum.industrial;
+  lastChartPts=sum.pts;
+  chartBars.innerHTML=sum.pts.map((p,i)=>`<div class="b-col" onclick="setChartTip(lastChartPts[${i}])" onmouseover="setChartTip(lastChartPts[${i}])"><div class="b-fill" style="height:${p.h}%"></div><span>${p.day}</span></div>`).join("");
+  setChartTip(sum.pts[sum.pts.length-1]);
+  const st=ordFilter?.value||"all",fo=st==="all"?ord:ord.filter(o=>o.status===st);
+  recentTeam.innerHTML=tm.length?tm.slice(0,4).map(m=>`<div class="t-row"><div style="display:flex;align-items:center;gap:10px"><div class="t-av">${(m.name||"M")[0]}</div><div><b>${m.name}</b><br><small style="color:var(--mut)">${m.pkg}</small></div></div></div>`).join(""):`<div class="empty-st">Nothing</div>`;
+  myOrders.innerHTML=fo.length?fo.map(o=>`<div class="t-row"><div><b>${o.pkg}</b><br><small style="color:var(--mut)">${o.reqId} • ₹${o.amt}${o.date?" • "+o.date:""}${o.utr?" • UTR: "+o.utr:""}</small></div><span class="chip ${o.status==="Active"?"gold-chip":""}">${o.status}</span></div>`).join(""):`<div class="empty-st">Nothing</div>`;
+  const allC=getCourses(),pm=u.progress||{};
+  myCoursesProgress.innerHTML=allC.map((c,idx)=>{const un=act.some(o=>o.pkg===c.title),p=pm[c.id]||{done:[],sec:0},pct=Math.min(100,Math.round(((p.done||[]).length/4)*100));return`<div class="t-row"><div style="flex:1;min-width:190px"><b>${c.title}</b> <span class="chip ${un?"ok":""}">${un?"Active":"Preview"}</span><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div><small style="color:var(--mut)">${pct}% (${(p.done||[]).length}/4)</small></div><button type="button" class="btn gold btn-sm" onclick="openCoursePlayer(${idx},false)">Player</button></div>`;}).join("");
+  lbBox.innerHTML=tm.length?tm.slice(0,3).map((m,i)=>`<div class="t-row"><div><b>#${i+1} ${m.name}</b><br><small style="color:var(--mut)">${m.pkg}</small></div><span class="chip ${i===0?"gold-chip":""}">#${i+1}</span></div>`).join(""):`<div class="empty-st">Nothing</div>`;
+  qPkgTxt.textContent=dPkg.textContent;qTeamTxt.textContent=tm.length?tm.length:"Nothing";if(qKycTxt)qKycTxt.textContent=u.kyc?.verified?"Verified":"Pending";
+  const fav=u.photo?`<img src="${u.photo}" alt="${u.name}">`:(u.name||"L")[0].toUpperCase();
+  smFootBtn.innerHTML=`<div class="t-av">${fav}</div><div style="min-width:0;flex:1"><b style="font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${[u.name||"AAADIL",u.tag||""].filter(Boolean).join(" ")}</b><small class="selectable" style="color:var(--mut);font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.email||""}</small></div><span style="font-size:12px;color:var(--mut);font-weight:800">⇵</span>`;
+  renderWalletSection();renderTeam();
+}
+
+function getLessonsForCourse(c){return[{id:1,title:`${c.title} — Free Preview Intro`,sec:15,desc:"Roadmap and practical framework.",preview:true},{id:2,title:`${c.title} — Core Concepts`,sec:45,desc:"Step-by-step execution rules.",preview:false},{id:3,title:`${c.title} — Case Walkthrough`,sec:75,desc:"Practical example.",preview:false},{id:4,title:`${c.title} — Action Checklist`,sec:100,desc:"Summary checklist.",preview:false}];}
+function hasCourseAccess(u,c){return Boolean(u&&c&&(u.orders||[]).some(o=>o.status==="Active"&&o.pkg===c.title));}
+function openCoursePlayer(idx,prevMode=false){const c=getCourses()[idx];if(!c)return;const u=curUser(),un=hasCourseAccess(u,c);playerCourse=c;playerLessons=getLessonsForCourse(c);const sp=u?.progress?.[c.id]||{done:[],sec:0,lastLesson:0};playerIdx=prevMode?0:Math.min(sp.lastLesson||0,playerLessons.length-1);playerSec=sp.sec||0;hideAllModalPanels();playerModal.style.display="block";modal.classList.add("open");revMsg.className="msg";renderPlayerState(un);}
+function renderPlayerState(un){const l=playerLessons[playerIdx]||playerLessons[0];plTitle.textContent=playerCourse.title;plAccessBadge.innerHTML=un?`<span style="color:#15803d;font-weight:700">✓ Enrolled Access Active</span>`:`<span style="color:#b45309;font-weight:700">🔒 Preview Mode</span> — Lesson 1 is free.`;plLessonTitle.textContent=`Lesson ${playerIdx+1}: ${l.title}`;plLessonDesc.textContent=l.desc;plSeek.value=String(playerSec);plResumeTxt.textContent=`${playerSec}%`;const done=new Set(curUser()?.progress?.[playerCourse.id]?.done||[]);plLessonList.innerHTML=playerLessons.map((it,i)=>{const ok=un||it.preview;return`<div class="lesson-item ${i===playerIdx?"active":""}"><div><b>${i+1}. ${it.title}</b> ${it.preview?'<span class="pill">Free</span>':""} ${done.has(it.id)?'<span class="save">✓</span>':""}</div><button type="button" class="m-btn-sm" onclick="selectLesson(${i},${un})">${ok?"Watch":"Locked"}</button></div>`;}).join("");}
+function selectLesson(i,un){const it=playerLessons[i];if(!it)return;if(!un&&!it.preview)return notify("Enroll to unlock.","warn");playerIdx=i;playerSec=0;savePlayerProgress();renderPlayerState(un);}
+function prevLesson(){if(playerIdx>0){playerIdx--;playerSec=0;savePlayerProgress();renderPlayerState(hasCourseAccess(curUser(),playerCourse));}}
+function nextLesson(){const un=hasCourseAccess(curUser(),playerCourse);if(playerIdx<playerLessons.length-1){if(!un&&!playerLessons[playerIdx+1].preview)return notify("Enroll for next lesson.","warn");playerIdx++;playerSec=0;savePlayerProgress();renderPlayerState(un);}}
+function onPlayerSeek(v){playerSec=parseInt(v,10)||0;plResumeTxt.textContent=`${playerSec}%`;savePlayerProgress();}
+function togglePlayerPlay(){if(playerTimer){clearInterval(playerTimer);playerTimer=null;plPlayBtn.textContent="▶ Play / Pause";return;}plPlayBtn.textContent="⏸ Playing...";playerTimer=setInterval(()=>{playerSec=(playerSec+5)%101;plSeek.value=String(playerSec);plResumeTxt.textContent=`${playerSec}%`;savePlayerProgress();},700);}
+function markLessonComplete(){const l=playerLessons[playerIdx];if(!l)return;modUser(u=>{u.progress=u.progress||{};const p=u.progress[playerCourse.id]||{done:[],sec:playerSec,lastLesson:playerIdx};if(!p.done.includes(l.id))p.done.push(l.id);p.sec=playerSec;p.lastLesson=playerIdx;u.progress[playerCourse.id]=p;});notify("Lesson done.");renderPlayerState(hasCourseAccess(curUser(),playerCourse));if(curUser())renderDash(curUser());}
+function savePlayerProgress(){if(!curUser()||!playerCourse)return;modUser(u=>{u.progress=u.progress||{};const p=u.progress[playerCourse.id]||{done:[],sec:0,lastLesson:0};p.sec=playerSec;p.lastLesson=playerIdx;u.progress[playerCourse.id]=p;});}
+function submitCourseReview(){const u=curUser();if(!u)return notify("Login first.","warn");if(!hasCourseAccess(u,playerCourse))return showM("revMsg","Enrolled learners only.");const txt=revText.value.trim(),r=parseInt(revRating.value,10)||5;if(txt.length<4)return showM("revMsg","Write at least 4 chars.");modUser(x=>{x.reviews=x.reviews||[];x.reviews.unshift({course:playerCourse.title,rating:r,text:txt,by:u.name||"Learner"});});revText.value="";showM("revMsg","Review added.","ok");}
+
+function logDemoReferral(){const ts=isoDateOffset(0),amt=200;modUser(u=>{u.team=u.team||[];const idx=u.team.length+1;u.team.unshift({name:`Member ${idx}`,pkg:"Marketing Foundations",email:`member${idx}@tms.com`,phone:"9876500000",code:`TMS-M${idx}`});u.earningLogs=u.earningLogs||[];u.earningLogs.push({date:ts,amount:amt,label:`Referral #${idx}`});const b=numVal(u.walletBalance);u.walletBalance=b+amt;u.walletLogs=u.walletLogs||[];u.walletLogs.unshift({id:"wl-"+Date.now(),category:"logs",type:"credit",before:b,amount:amt,after:u.walletBalance,note:`Referral #${idx}`,date:ts});});if(curUser())renderDash(curUser());showM("refMsg","Recorded +₹200 for Today & Wallet.","ok");pushNotif("Work","Referral +₹200",`Recorded on ${ts}.`);}
+function renderTeam(){const u=curUser(),tm=u?.team||[],q=(tSearch.value||"").trim().toLowerCase(),per=parseInt(tPer.value,10)||10;const fil=tm.filter(m=>!q||((m.name||"")+(m.email||"")+(m.phone||"")+(m.pkg||"")).toLowerCase().includes(q));const pages=Math.max(1,Math.ceil(fil.length/per));tPage=Math.min(Math.max(1,tPage),pages);const s=(tPage-1)*per,e=Math.min(s+per,fil.length),sl=fil.slice(s,e);teamList.innerHTML=sl.length?sl.map(m=>`<div class="t-row"><div style="display:flex;align-items:center;gap:10px"><div class="t-av">${(m.name||"M")[0]}</div><div><b>${m.name}</b><br><small style="color:var(--mut)">${m.email} • ${m.phone}</small></div></div><div style="text-align:right"><b>${m.pkg}</b><br><small style="color:var(--mut)">${m.code}</small></div></div>`).join(""):`<div class="empty-st">Nothing</div>`;tInfo.textContent=fil.length?`Showing ${s+1}-${e} of ${fil.length} (${tPage}/${pages})`:"0 of 0";let b=`<button type="button" class="pg-btn" onclick="tPage--;renderTeam()" ${tPage<=1?"disabled":""}>&lt;</button>`;for(let p=1;p<=pages;p++)b+=`<button type="button" class="pg-btn ${p===tPage?"active":""}" onclick="tPage=${p};renderTeam()">${p}</button>`;b+=`<button type="button" class="pg-btn" onclick="tPage++;renderTeam()" ${tPage>=pages?"disabled":""}>&gt;</button>`;tCtrl.innerHTML=b;}
+
+function applyCheckoutCoupon(){if(!selC)return;const code=fCoupon.value.trim().toUpperCase();const cp=getCoupons().find(x=>x.code.toUpperCase()===code);if(!cp)return showM("cpMsg","Invalid coupon.");if(cp.expiry&&new Date(cp.expiry)<new Date(new Date().toISOString().slice(0,10)))return showM("cpMsg","Coupon expired.");const disc=cp.type==="percent"?Math.round((selC.price*cp.value)/100):Math.min(selC.price,Number(cp.value)||0);appliedDiscount=disc;const fa=Math.max(0,selC.price-disc),cfg=getSiteCfg();fAmt.value=String(fa);qrLbl.textContent=`Pay ${inr(fa)} (Saved ${inr(disc)})`;qrImg.src=buildQrSrc(fa,cfg);showM("cpMsg",`Applied ${cp.code}.`,"ok");}
+function isDuplicateUtr(utr){return getUsers().some(u=>(u.orders||[]).some(o=>String(o.utr||"")===utr));}
+function openBuy(idx){const c=getCourses()[idx];if(!c)return;selC=c;appliedDiscount=0;const u=curUser(),cfg=getSiteCfg();bTitle.textContent=c.title+" — Enroll";qrLbl.textContent="Pay "+inr(c.price)+" via UPI";qrUpiLabel.textContent="UPI ID: "+(cfg.upiId||"millionaireskills@upi");sumBox.innerHTML=`<b>Track:</b> ${c.title} • <b>${inr(c.price)}</b>`;fCoupon.value="";cpMsg.className="msg";fAmt.value=c.price;fName.value=u?u.name:"";fPhone.value=u?u.phone:"";fUtr.value="";bMsg.className="msg";doneBox.style.display="none";qrImg.src=buildQrSrc(c.price,cfg);hideAllModalPanels();buyModal.style.display="block";modal.classList.add("open");}
+function submitPay(){const nm=fName.value.trim(),ph=fPhone.value.replace(/\D/g,""),utr=fUtr.value.replace(/\D/g,"");if(!selC||nm.length<2)return showM("bMsg","Enter full name.");if(ph.length!==10)return showM("bMsg","Enter 10-digit WhatsApp.");if(utr.length!==12)return showM("bMsg","Enter 12-digit UTR.");if(isDuplicateUtr(utr))return showM("bMsg","Duplicate UTR.","warn");const paid=Math.max(0,(Number(selC.price)||0)-appliedDiscount),reqId="TMS-"+Date.now().toString().slice(-8),all=getUsers(),se=getS(K.sess),t=se?all.find(x=>x.email.toLowerCase()===se.toLowerCase()):all[0];if(t){t.orders=t.orders||[];t.orders.push({pkg:selC.title,amt:paid,reqId,utr,status:"Pending Verification",date:isoDateOffset(0)});t.paidAmount=numVal(t.paidAmount)+paid;wJ(K.users,all);if(curUser())renderDash(curUser());}pushNotif("Payment","Order "+reqId,`${selC.title} (${inr(paid)}) pending.`);const wa=String(getSiteCfg().waNumber||"916289841691").replace(/\D/g,"")||"916289841691";dReqTxt.textContent=`${selC.title} • ${inr(paid)} • UTR: ${utr} • ${reqId}`;dWaLink.href=`https://wa.me/${wa}?text=`+encodeURIComponent(`Name: ${nm}
+Track: ${selC.title}
+Amount: ${inr(paid)}
+UTR: ${utr}
+Ref: ${reqId}`);doneBox.style.display="block";notify("Submitted ("+reqId+").");}
+
+function renderAdminPanel(){if(!isAdminSession())return;const cfg=getSiteCfg(),courses=getCourses(),users=getUsers();admLogoUrl.value=cfg.logoUrl||DEF_LOGO;admWaNum.value=cfg.waNumber||"916289841691";admUpiId.value=cfg.upiId||"millionaireskills@upi";admQrUrl.value=cfg.customQrUrl||"";admCourseList.innerHTML=courses.map((c,i)=>`<div class="t-row"><div><b>${c.title}</b> (${inr(c.price)})</div><button type="button" class="chip red" onclick="admDelCourse(${i})">Delete</button></div>`).join("");const rows=[];users.forEach((u,ui)=>(u.orders||[]).forEach((o,oi)=>rows.push(`<div class="t-row"><div><b>${o.reqId}</b> • ${u.name} (${inr(o.amt)})</div><div><span class="chip ${o.status==="Active"?"ok":""}">${o.status}</span>${o.status!=="Active"?` <button type="button" class="m-btn-sm" onclick="admApproveOrder(${ui},${oi})">Approve</button>`:""}</div></div>`)));admOrdersBox.innerHTML=rows.join("")||`<div class="empty-st">No orders.</div>`;}
+function admApplyLogoUrl(){const u=admLogoUrl.value.trim();if(!u)return notify("Enter URL.","err");saveSiteCfg({logoUrl:u});notify("Logo updated.");}
+function admOnLogoFile(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=ev=>{admLogoUrl.value=ev.target.result;saveSiteCfg({logoUrl:ev.target.result});notify("Logo uploaded.");};r.readAsDataURL(f);}
+function admResetLogo(){saveSiteCfg({logoUrl:DEF_LOGO});admLogoUrl.value=DEF_LOGO;notify("Logo reset.");}
+function admPushBellNotif(){if(!admNTitle.value.trim()||!admNBody.value.trim())return notify("Enter title & message.","err");pushNotif((admNKind.value||"Update").trim(),admNTitle.value.trim(),admNBody.value.trim());admNTitle.value=admNBody.value="";notify("Pushed.");}
+function admSaveContactQr(){saveSiteCfg({waNumber:(admWaNum.value||"").replace(/\D/g,"")||"916289841691",upiId:(admUpiId.value||"").trim()||"millionaireskills@upi",customQrUrl:(admQrUrl.value||"").trim()});notify("Saved.");}
+function admAddCourse(){const t=admCTitle.value.trim(),p=parseInt(admCPrice.value,10)||999;if(t.length<2)return notify("Enter title.","err");const l=getCourses();l.push({id:"c-"+Date.now(),cat:admCCat.value,level:"All Levels",duration:"Self-Paced",img:DEF_COURSES[0].img,badge:admCCat.value.toUpperCase(),save:"NEW",title:t,desc:"Skill track.",modules:admCMod.value.trim()||"12 Modules",price:p,oldPrice:p*2,vip:admCCat.value==="bundle",rating:4.8,popularity:80,createdAt:Date.now()});wJ(K.courses,l);admCTitle.value=admCPrice.value="";renderCourses();renderAdminPanel();notify("Added.");}
+function admDelCourse(i){const l=getCourses();l.splice(i,1);wJ(K.courses,l);renderCourses();renderAdminPanel();notify("Deleted.");}
+function admApproveOrder(ui,oi){const u=getUsers();if(u[ui]?.orders?.[oi]){u[ui].orders[oi].status="Active";wJ(K.users,u);renderAdminPanel();if(curUser())renderDash(curUser());notify("Approved.");}}
+
+function openLegal(t){const m={terms:["Terms of Use","Structured educational modules for personal skill development."],privacy:["Privacy Notice","Account and wallet details are stored locally."],refund:["Verification & Support","Enrollment and withdrawal requests are recorded with balance logs."]};const it=m[t]||m.terms;legTitle.textContent=it[0];legBody.textContent=it[1];hideAllModalPanels();legalModal.style.display="block";modal.classList.add("open");}
+function openPhotoModal(){const u=curUser();if(!u)return showAuth("login");tempImg=u.photo||"";pErr.className="msg";pFile.value="";renderAv(pStage,{name:u.name,photo:tempImg});hideAllModalPanels();photoModal.style.display="block";modal.classList.add("open");}
+function onPhotoPick(e){const f=e.target.files?.[0];if(!f||!f.type.startsWith("image/")||f.size>4*1024*1024)return showM("pErr","Image under 4MB required.");const r=new FileReader();r.onload=ev=>{tempImg=ev.target.result;renderAv(pStage,{name:curUser().name,photo:tempImg});};r.readAsDataURL(f);}
+function savePhoto(){if(!tempImg)return showM("pErr","Choose an image first.");const u=modUser(x=>x.photo=tempImg);if(u){renderDash(u);notify("Photo updated.");}closeModal();}
+function clearPhoto(){tempImg="";const u=modUser(x=>x.photo="");if(u){renderDash(u);notify("Photo removed.");}closeModal();}
+function closeModal(){pendingConfirmFn=null;if(playerTimer){clearInterval(playerTimer);playerTimer=null;plPlayBtn.textContent="▶ Play / Pause";}modal.classList.remove("open");hideAllModalPanels();}
+function copyText(val,id){navigator.clipboard?.writeText(val).then(()=>{showM(id,"Copied: "+val,"ok");notify("Copied.");}).catch(()=>showM(id,"Copy: "+val,"ok"));}
+
+window.addEventListener("scroll",()=>scrollTopBtn.classList.toggle("show",window.scrollY>300),{passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeSidePopover();toggleDrawer(false);toggleSideClose();}else if(e.key==="/"&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)&&!siteView.classList.contains("view-hidden")){e.preventDefault();courseSearch.focus();}});
+
+try{yrSpan.textContent=String(new Date().getFullYear());applyTheme();applySiteCfg();renderCourses();renderFaq();syncHeader();syncNotifBadge();ensureActiveView();}finally{preloader.classList.add("hide");}
+</script>
+</body>
+</html>
